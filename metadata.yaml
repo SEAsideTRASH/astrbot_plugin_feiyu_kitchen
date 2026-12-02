@@ -1,0 +1,24 @@
+name: astrbot_plugin_feiyu_kitchen
+display_name: 肥鱼饭桌
+desc: 食物池（可让肥鱼自己上网找吃的）、三餐与加餐抽餐、主动跑来嘴馋（私聊或群）、聊着聊着突然想吃、吃上了去群里冒个泡、口味本（爱吃/吃过）、打工挣钱与钱包买菜、工资卡只读对接排班工坊、接受主人投喂、突然想吃清单、旅行美食心愿、下厨计划、忌口过敏、今日吃喝汇总和健康彩蛋，全部收在一张饭桌上；日程可选递给记忆库。
+version: v0.10.1
+author: 宁
+repo: https://github.com/SEAsideTRASH/astrbot_plugin_feiyu_kitchen
+astrbot_version: ">=4.29.3,<5"
+category: 生活娱乐
+tags:
+  - 吃饭
+  - 抽餐
+  - 觅食
+  - 嘴馋
+  - 群冒泡
+  - 口味本
+  - 打工
+  - 钱包
+  - 工资卡
+  - 排班工坊
+  - 心愿单
+  - 下厨
+  - 忌口
+  - 面板
+short_desc: 今天吃什么，饭桌替你想；馋了她会跑来说，吃上了会去群里冒个泡，没钱她自己去打工，工钱按排班工坊的考勤结。

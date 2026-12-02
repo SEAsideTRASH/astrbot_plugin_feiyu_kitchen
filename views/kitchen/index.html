@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>肥鱼饭桌</title>
+<style>
+  :root{
+    --bg:#fbf6ef; --card:#fffdf9; --ink:#2f2924; --muted:#8d8177;
+    --line:#ebdfd1; --accent:#e2573f; --accent-soft:#fde6e0;
+    --butter:#e9a928; --butter-soft:#fdf0d4; --ok:#4f9c6c; --ok-soft:#e4f3ea;
+    --shadow:0 1px 2px rgba(60,40,20,.05), 0 10px 28px -16px rgba(60,40,20,.35);
+    --r:16px;
+  }
+  html[data-theme="dark"]{
+    --bg:#1b1815; --card:#241f1b; --ink:#f3ece3; --muted:#a3988c;
+    --line:#392f28; --accent:#f07a63; --accent-soft:#3b241f;
+    --butter:#f0b74a; --butter-soft:#3a2f1d; --ok:#6bbf8b; --ok-soft:#1f2f26;
+    --shadow:0 10px 28px -16px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 400px at 12% -10%, rgba(226,87,63,.07), transparent 60%),
+      radial-gradient(900px 380px at 92% 0%, rgba(233,169,40,.09), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 64px}
+  header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(150deg,var(--accent-soft),var(--butter-soft));
+    border:1px solid var(--line);box-shadow:var(--shadow);flex:none;
+  }
+  h1{font-size:21px;margin:0;letter-spacing:.4px}
+  .brand p{margin:0;color:var(--muted);font-size:12.5px}
+  .stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:6px 12px;display:flex;align-items:baseline;gap:6px;box-shadow:var(--shadow);
+  }
+  .stat b{font-size:16px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11.5px;color:var(--muted)}
+  nav.tabs{
+    display:flex;gap:6px;overflow-x:auto;padding:5px;margin-bottom:20px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{
+    flex:none;appearance:none;border:0;background:transparent;color:var(--muted);
+    font:inherit;font-size:13.5px;padding:8px 14px;border-radius:10px;cursor:pointer;
+    transition:.18s;white-space:nowrap;
+  }
+  nav.tabs button:hover{color:var(--ink);background:var(--accent-soft)}
+  nav.tabs button.on{background:var(--ink);color:var(--bg);font-weight:600}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:5px 12px;border-radius:999px;font-size:12.5px;cursor:pointer;transition:.16s;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  input,textarea,select{
+    font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);
+    border-radius:11px;padding:8px 11px;outline:none;transition:.16s;width:100%;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea{resize:vertical;min-height:76px;line-height:1.55}
+  .search{max-width:220px}
+  .btn{
+    appearance:none;font:inherit;font-size:13.5px;border-radius:11px;padding:8px 15px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);transition:.16s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.06);color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:4px 10px;font-size:12.5px;border-radius:9px}
+  .btn.danger:hover{border-color:#d3455b;color:#d3455b}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:14px 15px;box-shadow:var(--shadow);position:relative;transition:.18s;
+  }
+  .card:hover{transform:translateY(-2px)}
+  .card h3{margin:0 0 2px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .card .sub{color:var(--muted);font-size:12px}
+  .card .sub .src{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);font-size:11px;line-height:16px}
+  .card .note{color:var(--muted);font-size:12.5px;margin-top:8px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--butter);flex:none}
+  .pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+  .pill{
+    font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--butter-soft);
+    color:var(--muted);border:1px solid transparent;
+  }
+  .pill.hot{background:var(--accent-soft);color:var(--accent)}
+  .pill.cool{background:var(--ok-soft);color:var(--ok)}
+  .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .row.end{justify-content:flex-end}
+  .card-acts{display:flex;gap:6px;margin-top:12px;justify-content:flex-end}
+  .empty{
+    text-align:center;padding:46px 20px;color:var(--muted);border:1px dashed var(--line);
+    border-radius:var(--r);background:var(--card);font-size:13.5px;
+  }
+  .empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:4px;font-weight:600}
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:16px 17px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .panel h2{font-size:14px;margin:0 0 12px;letter-spacing:.3px;color:var(--muted);font-weight:600}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .field.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{
+    display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);align-items:center;
+  }
+  .timeline li:last-child{border-bottom:0}
+  .timeline .t{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;flex:none;width:44px}
+  .timeline .who{font-size:13.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .timeline .meal{font-size:11.5px;color:var(--muted);background:var(--butter-soft);padding:1px 8px;border-radius:999px;flex:none}
+  .done-list li{opacity:.62}
+  .done-list .who{text-decoration:line-through}
+  .task{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .task:last-child{border:0}
+  .task .box{margin-top:3px}
+  .task .body{flex:1;min-width:0}
+  .task .body .ttl{font-size:14px}
+  .task.done .ttl{text-decoration:line-through;color:var(--muted)}
+  .steps{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px}
+  .steps li{margin:2px 0}
+  .roll-card{
+    background:linear-gradient(150deg,var(--accent-soft),var(--butter-soft));
+    border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;
+  }
+  .roll-card .big{font-size:22px;font-weight:700;letter-spacing:.4px}
+  .roll-card .egg{margin-top:8px;font-size:13px;color:var(--muted)}
+  .modal{
+    position:fixed;inset:0;background:rgba(30,22,16,.42);backdrop-filter:blur(3px);
+    display:grid;place-items:center;padding:18px;z-index:50;
+  }
+  .modal.hidden{display:none}
+  .sheet{
+    background:var(--card);border-radius:20px;border:1px solid var(--line);
+    width:min(520px,100%);max-height:86vh;overflow:auto;padding:20px 20px 16px;
+    box-shadow:0 30px 70px -30px rgba(40,25,10,.6);
+  }
+  .sheet h2{margin:0 0 16px;font-size:16px}
+  .sheet .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);
+    background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:82vw;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{background:#c8414f;color:#fff}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .sec-title{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:13px;color:var(--muted)}
+  .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .copy-box{
+    white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);
+    border-radius:12px;padding:12px 13px;line-height:1.65;
+  }
+  .sw{display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;user-select:none}
+  .sw input{width:auto}
+  .money-big{font-size:34px;font-weight:600;letter-spacing:.5px;margin:2px 0 4px}
+  .money-big span{font-size:14px;font-weight:400;color:var(--muted);margin-left:2px}
+  .plus{color:#2e9e63;font-weight:600;font-variant-numeric:tabular-nums}
+  .minus{color:#c8414f;font-weight:600;font-variant-numeric:tabular-nums}
+  @media (max-width:560px){
+    .wrap{padding:16px 12px 54px}
+    .stats{width:100%;margin-left:0}
+    .field.two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🍚</div>
+      <div>
+        <h1>肥鱼饭桌</h1>
+        <p>今天吃什么，替你想，也替你记着</p>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="view"></main>
+</div>
+
+<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/api/plugin/page/bridge-sdk.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var A = window.AstrBotPluginView || window.AstrBotPluginPage || null;
+  var API = "page";
+  var S = null;
+  var tab = "foods";
+  var catFilter = "全部";
+  var query = "";
+  var lastRoll = null;
+
+  var SRC_LABEL = { web: "🌐 网上搜的", llm: "📖 菜谱想的", seed: "🐟 自己翻的", chat: "💬 聊天里提的", buy: "🛒 买的" };
+  var SRC_DESC = {
+    auto: "先联网搜，搜不到再让模型想",
+    web: "只用机器人已配的联网搜索",
+    llm: "只用模型翻菜谱（不联网）",
+    seed: "只从内置种子库里挑"
+  };
+
+  var TABS = [
+    ["foods", "食物池"],
+    ["meals", "三餐"],
+    ["wish", "想吃"],
+    ["travel", "旅行"],
+    ["cook", "下厨"],
+    ["avoid", "忌口"],
+    ["wallet", "钱包"],
+    ["today", "今天"],
+    ["settings", "设置"]
+  ];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function sel(name, options, current) {
+    return '<select data-set="' + name + '">' + options.map(function (o) {
+      return '<option value="' + esc(o.v) + '"' + (String(o.v) === String(current) ? " selected" : "") + ">" + esc(o.t) + "</option>";
+    }).join("") + "</select>";
+  }
+
+  function toast(msg, bad, ms) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "toast on" + (bad ? " bad" : "");
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.className = "toast"; }, ms || 2200);
+  }
+
+  async function call(path, body) {
+    if (!A) throw new Error("没连上面板桥，刷新一下试试");
+    var res;
+    if (body === undefined) {
+      res = await A.apiGet(API + "/" + path);
+    } else {
+      res = await A.apiPost(API + "/" + path, body);
+    }
+    if (res && res.ok === false) throw new Error(res.error || "操作没成功");
+    return res;
+  }
+
+  function applySnap(res) {
+    if (res && res.snapshot) { S = res.snapshot; }
+    return res;
+  }
+
+  // ---------- 渲染骨架 ----------
+  function renderStats() {
+    var st = (S && S.stats) || {};
+    var box = document.getElementById("stats");
+    box.innerHTML = [
+      ["食物", st.foods || 0],
+      ["心愿未吃", st.wish_open || 0],
+      ["旅行想去", st.travel_open || 0],
+      ["今日已记", st.today || 0]
+    ].map(function (kv) {
+      return '<div class="stat"><b>' + kv[1] + '</b><span>' + kv[0] + '</span></div>';
+    }).join("");
+  }
+
+  function renderTabs() {
+    var nav = document.getElementById("tabs");
+    nav.innerHTML = TABS.map(function (t) {
+      return '<button data-tab="' + t[0] + '" class="' + (tab === t[0] ? "on" : "") + '">' + t[1] + "</button>";
+    }).join("");
+  }
+
+  function render() {
+    var ae = document.activeElement;
+    var keepId = ae && ae.id ? ae.id : null;
+    var caret = ae && ae.selectionStart != null ? ae.selectionStart : null;
+    renderStats();
+    renderTabs();
+    var v = document.getElementById("view");
+    if (!S) { v.innerHTML = '<div class="empty"><b>正在摆桌子</b>稍等一下…</div>'; return; }
+    var html = "";
+    if (tab === "foods") html = viewFoods();
+    else if (tab === "meals") html = viewMeals();
+    else if (tab === "wish") html = viewWish();
+    else if (tab === "travel") html = viewTravel();
+    else if (tab === "cook") html = viewCook();
+    else if (tab === "avoid") html = viewAvoid();
+    else if (tab === "wallet") html = viewWallet();
+    else if (tab === "today") html = viewToday();
+    else if (tab === "settings") html = viewSettings();
+    v.innerHTML = html;
+    if (keepId) {
+      var again = document.getElementById(keepId);
+      if (again) {
+        again.focus();
+        if (caret != null && again.setSelectionRange) {
+          try { again.setSelectionRange(caret, caret); } catch (err) {}
+        }
+      }
+    }
+  }
+
+  function tagPill(t) {
+    var cls = "pill";
+    if (t === "辣的") cls += "" ;
+    if (t === "凉的" || t === "凉性的" || t === "冰的") cls += " cool";
+    if (t === "会窜稀") cls += " hot";
+    return '<span class="' + cls + '">' + esc(t) + "</span>";
+  }
+
+  // ---------- 食物池 ----------
+  function viewFoods() {
+    var cats = ["全部"].concat(S.categories || []);
+    var chips = cats.map(function (c) {
+      return '<button class="chip ' + (catFilter === c ? "on" : "") + '" data-act="cat" data-v="' + esc(c) + '">' + esc(c) + "</button>";
+    }).join("");
+
+    var list = (S.foods || []).filter(function (f) {
+      if (catFilter !== "全部" && f.category !== catFilter) return false;
+      if (query && String(f.name).indexOf(query) < 0) return false;
+      return true;
+    });
+
+    var cards = list.map(function (f) {
+      var tags = (f.tags || []).map(tagPill).join("");
+      var src = SRC_LABEL[f.source] || "";
+      var pv = +f.price || (S.wallet && S.wallet.prices && S.wallet.prices[f.category]) || 0;
+      return '<div class="card">' +
+        '<h3><span class="dot"></span>' + esc(f.name) + "</h3>" +
+        '<div class="sub">' + esc(f.category) + (f.note ? " · " + esc(f.note) : "") +
+          (pv ? ' <span class="src">' + pv + " 块</span>" : "") +
+          (src ? ' <span class="src">' + src + "</span>" : "") + "</div>" +
+        (tags ? '<div class="pills">' + tags + "</div>" : "") +
+        '<div class="card-acts">' +
+          '<button class="btn small" data-act="love" data-name="' + esc(f.name) + '" title="记进口味本（爱吃）">❤</button>' +
+          '<button class="btn small" data-act="edit-food" data-id="' + f.id + '">编辑</button>' +
+          '<button class="btn small danger" data-act="del" data-table="foods" data-id="' + f.id + '">删</button>' +
+        "</div></div>";
+    }).join("");
+
+    var body = cards
+      ? '<div class="grid">' + cards + "</div>"
+      : '<div class="empty"><b>这一格还空着</b>点「让肥鱼去觅食」，或者自己加两道。</div>';
+
+    return pendingPanel() + '<div class="bar">' +
+      '<div class="chips">' + chips + "</div>" +
+      '<input class="search" id="fq" placeholder="搜名字" value="' + esc(query) + '" />' +
+      '<button class="btn" data-act="forage" title="自己去找几道新菜">🐟 觅食</button>' +
+      '<button class="btn primary" data-act="add-food" style="margin-left:auto">＋ 加一道</button>' +
+      "</div>" + body;
+  }
+
+  // 待审区：聊天里抠出来、还没点头的食物
+  function pendingPanel() {
+    var rows = S.pending || [];
+    if (!rows.length) return "";
+    var items = rows.map(function (p) {
+      var tags = (p.tags || []).map(tagPill).join("");
+      var from = p.from_text ? '<div class="sub">……"' + esc(p.from_text) + '"</div>' : "";
+      return '<div class="card">' +
+        '<h3><span class="dot"></span>' + esc(p.name) + "</h3>" +
+        '<div class="sub">' + esc(p.category) + "</div>" + from +
+        (tags ? '<div class="pills">' + tags + "</div>" : "") +
+        '<div class="card-acts">' +
+          '<button class="btn small primary" data-act="approve" data-id="' + p.id + '">收下</button>' +
+          '<button class="btn small danger" data-act="reject" data-id="' + p.id + '">不要</button>' +
+        "</div></div>";
+    }).join("");
+    return '<div class="panel" style="border-color:var(--accent)">' +
+      '<h2>📥 待审 ' + rows.length + ' 条 <span class="hint">聊天里提到的，等你点头才进池子</span></h2>' +
+      '<div class="bar"><button class="btn" data-act="approve-all">全部收下</button>' +
+      '<button class="btn danger" data-act="clear-pending">全清</button></div>' +
+      '<div class="grid">' + items + "</div></div>";
+  }
+
+  // ---------- 三餐 ----------
+  function viewMeals() {
+    var s = S.settings || {};
+    var mt = s.meal_times || {};
+    var rows = (S.today && S.today.rows) || [];
+    var recent = (S.log || []).slice(0, 8);
+
+    var rollHtml = "";
+    if (lastRoll) {
+      rollHtml = '<div class="roll-card">' +
+        '<div class="sub">' + esc(lastRoll.meal_label || "加餐") + " · " + esc(lastRoll.food.category || "") + "</div>" +
+        '<div class="big">' + esc(lastRoll.food.name) + "</div>" +
+        ((lastRoll.food.tags || []).length ? '<div class="pills">' + lastRoll.food.tags.map(tagPill).join("") + "</div>" : "") +
+        (lastRoll.egg ? '<div class="egg">' + esc(lastRoll.egg.text) + "</div>" : "") +
+        "</div>";
+    }
+
+    var tl = recent.length ? '<ul class="timeline">' + recent.map(function (r) {
+      return '<li><span class="t">' + esc(String(r.at || "").slice(11, 16)) + "</span>" +
+        '<span class="meal">' + esc((S.meal_labels || {})[r.meal] || "加餐") + "</span>" +
+        '<span class="who">' + esc(r.name) + "</span>" +
+        '<button class="btn small danger" data-act="del" data-table="log" data-id="' + r.id + '">删</button></li>';
+    }).join("") + "</ul>" : '<div class="hint">今天还没有记录。</div>';
+
+    return rollHtml +
+      '<div class="panel"><h2>定饭点</h2>' +
+        '<div class="field two">' +
+          '<div><label>早餐</label><input type="time" data-set="meal_times" data-meal="breakfast" value="' + esc(mt.breakfast || "08:00") + '"></div>' +
+          '<div><label>午餐</label><input type="time" data-set="meal_times" data-meal="lunch" value="' + esc(mt.lunch || "12:00") + '"></div>' +
+        "</div>" +
+        '<div class="field two">' +
+          '<div><label>晚餐</label><input type="time" data-set="meal_times" data-meal="dinner" value="' + esc(mt.dinner || "18:30") + '"></div>' +
+          '<div><label>嘴馋时间点（逗号分隔）</label><input data-set="snack_windows" value="' + esc((s.snack_windows || []).join(",")) + '"></div>' +
+        "</div>" +
+        '<div class="field"><label>嘴馋概率 <b id="probv">' + Math.round((s.snack_probability || 0) * 100) + "%</b></label>" +
+          '<input type="range" min="0" max="100" step="5" data-set="snack_probability" value="' + Math.round((s.snack_probability || 0) * 100) + '"></div>' +
+        '<div class="row">' +
+          '<button class="btn primary" data-act="roll">现在就抽一顿</button>' +
+          '<button class="btn" data-act="roll-cat" data-v="主食">主食</button>' +
+          '<button class="btn" data-act="roll-cat" data-v="海鲜">海鲜</button>' +
+          '<button class="btn" data-act="roll-cat" data-v="甜点">甜点</button>' +
+        "</div>" +
+        '<div class="hint">正餐只在海鲜 / 主食 / 甜点里抽，零食和饮品留给加餐；点上面那三个按钮点名要类时不受这个限制。</div>' +
+      "</div>" +
+      '<div class="panel"><h2>最近吃过的</h2>' + tl + "</div>" +
+      '<div class="panel"><h2>手动记一条</h2>' +
+        '<div class="row"><input id="logText" placeholder="比如：一碗牛肉面" style="flex:1;min-width:180px">' +
+        '<button class="btn" data-act="add-log">记下</button></div>' +
+      "</div>";
+  }
+
+  // ---------- 想吃 ----------
+  function viewWish() {
+    var open = (S.wishlist || []).filter(function (w) { return !w.done; });
+    var done = (S.wishlist || []).filter(function (w) { return w.done; });
+
+    var items = open.length ? open.map(function (w) {
+      return '<div class="task">' +
+        '<div class="body"><div class="ttl">' + esc(w.text) + "</div>" +
+        (w.note ? '<div class="sub">' + esc(w.note) + "</div>" : "") +
+        '<div class="sub">记于 ' + esc(w.created) + "</div></div>" +
+        '<button class="btn small" data-act="done" data-table="wishlist" data-id="' + w.id + '">吃到了</button>' +
+        '<button class="btn small danger" data-act="del" data-table="wishlist" data-id="' + w.id + '">删</button>' +
+        "</div>";
+    }).join("") : '<div class="hint">还没有攒下的念想。</div>';
+
+    var doneHtml = done.length ? '<div class="sec-title">已经吃到</div><div class="panel done-list">' +
+      done.slice(0, 20).map(function (w) {
+        return '<div class="task done"><div class="body"><div class="ttl">' + esc(w.text) + "</div>" +
+          '<div class="sub">' + esc(w.done_at || "") + "</div></div>" +
+          '<button class="btn small danger" data-act="del" data-table="wishlist" data-id="' + w.id + '">删</button></div>';
+      }).join("") + "</div>" : "";
+
+    return '<div class="panel"><h2>突然想吃 · 记一笔</h2>' +
+      '<div class="row"><input id="wishText" placeholder="现在最想吃什么？" style="flex:1;min-width:180px">' +
+      '<input id="wishNote" placeholder="备注（可不填）" style="max-width:200px">' +
+      '<button class="btn primary" data-act="add-wish">记下</button></div>' +
+      '<div class="row" style="margin-top:10px">' +
+        '<button class="btn" data-act="crave" title="让她现在就跑去跟宁说她馋什么">💭 让她馋一个</button>' +
+        '<button class="btn" data-act="ctx" title="翻一下刚才的聊天，看有没有把馋虫勾出来">👂 看看聊到了啥</button>' +
+        '<button class="btn" data-act="bubble" title="立刻去群里说一句想吃什么（跳过概率和间隔，用来验通不通）">📣 去群里冒个泡</button>' +
+        '<span class="hint" style="align-self:center">今天已经馋了 ' + ((S.stats && S.stats.crave_today) || 0) + ' 次</span>' +
+      "</div></div>" +
+      '<div class="panel">' + items + "</div>" + doneHtml;
+  }
+
+  // ---------- 旅行 ----------
+  function viewTravel() {
+    var items = S.travel || [];
+    var cards = items.length ? items.map(function (t) {
+      var eats = (t.must_eat || []).map(function (e) { return '<span class="pill">' + esc(e) + "</span>"; }).join("");
+      return '<div class="card' + (t.done ? " done" : "") + '">' +
+        "<h3>" + (t.done ? "📍 " : "🗺 ") + esc(t.place) + "</h3>" +
+        '<div class="sub">' + (t.done ? "已打卡 " + esc(t.done_at || "") : "还没去") + "</div>" +
+        (eats ? '<div class="pills">' + eats + "</div>" : "") +
+        (t.note ? '<div class="note">' + esc(t.note) + "</div>" : "") +
+        '<div class="card-acts">' +
+          (t.done ? "" : '<button class="btn small" data-act="done" data-table="travel" data-id="' + t.id + '">打卡</button>') +
+          '<button class="btn small danger" data-act="del" data-table="travel" data-id="' + t.id + '">删</button>' +
+        "</div></div>";
+    }).join("") : '<div class="empty"><b>还没想去哪</b>潮汕牛肉火锅、大阪章鱼烧、成都兔头，先记一条。</div>';
+
+    return '<div class="bar"><button class="btn" data-act="dream">🧠 让她自己想一个</button>' +
+      '<button class="btn primary" data-act="add-travel" style="margin-left:auto">＋ 加个目的地</button></div>' +
+      '<div class="grid">' + cards + "</div>";
+  }
+
+  // ---------- 下厨 ----------
+  function viewCook() {
+    var items = S.cook || [];
+    var cards = items.length ? items.map(function (c) {
+      var ing = (c.ingredients || []).map(function (i) { return '<span class="pill">' + esc(i) + "</span>"; }).join("");
+      var steps = (c.steps || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+      return '<div class="card">' +
+        "<h3>" + (c.done ? "🍳 " : "👩‍🍳 ") + esc(c.dish) + "</h3>" +
+        (ing ? '<div class="pills">' + ing + "</div>" : '<div class="sub" style="margin-top:6px">食材还没写</div>') +
+        (steps ? '<ol class="steps">' + steps + "</ol>" : "") +
+        (c.note ? '<div class="note">' + esc(c.note) + "</div>" : "") +
+        '<div class="card-acts">' +
+          '<button class="btn small" data-act="edit-cook" data-id="' + c.id + '">编辑</button>' +
+          (c.done ? "" : '<button class="btn small" data-act="cook-done" data-id="' + c.id + '">做好了</button>') +
+          '<button class="btn small danger" data-act="del" data-table="cook" data-id="' + c.id + '">删</button>' +
+        "</div></div>";
+    }).join("") : '<div class="empty"><b>厨房还空着</b>想做点什么？先写个菜名，食材和步骤后面补。</div>';
+
+    return '<div class="bar"><button class="btn" data-act="recipe">🧠 让她写一份菜谱</button>' +
+      '<button class="btn primary" data-act="add-cook" style="margin-left:auto">＋ 新菜谱</button></div>' +
+      '<div class="grid">' + cards + "</div>";
+  }
+
+  // ---------- 忌口 ----------
+  function viewAvoid() {
+    var items = S.avoid || [];
+    var rows = items.length ? items.map(function (a) {
+      return '<div class="task"><div class="body">' +
+        '<div class="ttl">' + esc(a.name) + "</div>" +
+        (a.reason ? '<div class="sub">' + esc(a.reason) + "</div>" : "") +
+        ((a.tags || []).length ? '<div class="pills">' + a.tags.map(tagPill).join("") + "</div>" : "") +
+        "</div>" +
+        '<button class="btn small danger" data-act="del" data-table="avoid" data-id="' + a.id + '">删</button>' +
+        "</div>";
+    }).join("") : '<div class="hint">还没有记忌口。抽餐不会避开任何东西。</div>';
+
+    return '<div class="panel"><h2>抽餐要避开什么</h2>' +
+      '<div class="row"><input id="avName" placeholder="食物或类别，如 香菜 / 生冷" style="flex:1;min-width:150px">' +
+      '<input id="avReason" placeholder="原因（可不填）" style="max-width:200px">' +
+      '<button class="btn primary" data-act="add-avoid">记下</button></div>' +
+      '<div class="hint">名字互相包含也算命中；标签撞上了也跳过。</div>' +
+      "</div>" +
+      '<div class="panel">' + rows + "</div>";
+  }
+
+  // ---------- 钱包 ----------
+  function viewWallet() {
+    var w = S.wallet || { enabled: false, money: 0, log: [], jobs_today: 0, earned_today: 0, spent_today: 0 };
+    var prices = w.prices || {};
+    if (!w.enabled) {
+      return '<div class="panel"><h2>钱包还没开</h2>' +
+        '<div class="hint">打开「打工挣钱」之后，她会自己出去干活挣饭钱，买东西要花钱，钱不够就得先去打工。</div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn primary" data-act="go-settings">去设置里打开</button></div>' +
+        "</div>";
+    }
+
+    var jobs = w.jobs_today || 0;
+    var head = '<div class="panel"><h2>身上的钱</h2>' +
+      '<div class="money-big">' + (w.money || 0) + ' <span>块</span></div>' +
+      '<div class="hint">今天挣了 ' + (w.earned_today || 0) + '，花了 ' + (w.spent_today || 0) +
+      '，打了 ' + jobs + ' 次工。</div>' +
+      '<div class="row" style="margin-top:10px">' +
+      '<button class="btn primary" data-act="job">🐟 出去打份工</button>' +
+      '<button class="btn" data-act="money" data-v="50">+50</button>' +
+      '<button class="btn" data-act="money" data-v="20">+20</button>' +
+      "</div></div>";
+
+    var foods = (S.foods || []).slice().sort(function (a, b) {
+      var pa = +a.price || prices[a.category] || 12;
+      var pb = +b.price || prices[b.category] || 12;
+      return pa - pb;
+    });
+    var buyable = foods.map(function (f) {
+      var p = +f.price || prices[f.category] || 12;
+      var poor = p > (w.money || 0);
+      return '<div class="task"><div class="body">' +
+        '<div class="ttl">' + esc(f.name) + ' <span class="src">' + p + " 块</span></div>" +
+        '<div class="sub">' + esc(f.category) + ((f.tags || []).length ? " · " + esc((f.tags || []).join("·")) : "") + "</div>" +
+        "</div>" +
+        '<button class="btn small ' + (poor ? "" : "primary") + '" data-act="buy" data-name="' + esc(f.name) + '"' +
+        (poor ? ' disabled title="钱不够"' : "") + ">买</button>" +
+        "</div>";
+    }).join("") || '<div class="hint">食物池是空的，先加点吃的。</div>';
+
+    var logs = (w.log || []).map(function (e) {
+      var amount = +e.amount || 0;
+      var cls = amount > 0 ? "plus" : "minus";
+      var sign = amount > 0 ? "+" + amount : String(amount);
+      return '<div class="task"><div class="body">' +
+        '<div class="ttl">' + esc(e.note || e.kind) + "</div>" +
+        '<div class="sub">' + esc(e.day || "") + "</div></div>" +
+        '<span class="' + cls + '">' + sign + "</span></div>";
+    }).join("") || '<div class="hint">还没有账。</div>';
+
+    var sal = S.salary || {};
+    var card = sal.card || {};
+    var salaryPanel = "";
+    if (card.enabled) {
+      var ct = card.today || {};
+      var cm = card.month_stats || {};
+      var cw = card.worker || {};
+      salaryPanel = '<div class="panel"><h2>工资卡（排班工坊）</h2>' +
+        '<div class="hint">' + esc(cw.nickname || "大肥鱼") + " · 月薪 " + (cw.monthly_salary || 0) +
+        " · " + esc(cw.shift || "") + " · 一天折 " + (card.daily || 0) + " 块</div>" +
+        '<div class="task"><div class="body"><div class="ttl">今天' +
+        (ct.kind === "work" ? "上班" : "休息") + "</div>" +
+        '<div class="sub">打卡 ' + (ct.punched_minutes || 0) + " / " + (ct.planned_minutes || 0) +
+        " 分钟 · 折 " + (ct.earned || 0) + " 块</div></div></div>" +
+        '<div class="task"><div class="body"><div class="ttl">这个月</div>' +
+        '<div class="sub">出勤 ' + (cm.worked_days || 0) + " 天 · 折算 " + (cm.gross || 0) +
+        " · 到手约 " + (cm.net || 0) + "</div></div></div>" +
+        '<div class="row" style="margin-top:10px">' +
+        (sal.settled_today
+          ? '<span class="hint">今天的工钱已经结进钱包了</span>'
+          : '<button class="btn primary" data-act="settle">💼 结今天的工钱</button>') +
+        '<button class="btn" data-act="salary">刷新</button>' +
+        "</div></div>";
+    } else if (S.settings && S.settings.salary_enabled) {
+      salaryPanel = '<div class="panel"><h2>工资卡</h2>' +
+        '<div class="hint">' + esc(card.reason || "还没通") + "——排班工坊那边得先有她的员工档案。</div>" +
+        '<div class="row" style="margin-top:10px">' +
+        '<button class="btn primary" data-act="seed">给她建档（月薪 8000）</button>' +
+        '<button class="btn" data-act="salary">刷新</button></div></div>';
+    }
+
+    var feedOn = !(S.settings && S.settings.feed_enabled === false);
+    var feedPanel = '<div class="panel"><h2>主人投喂</h2>' +
+      '<div class="hint">' + (feedOn
+        ? "你请的那份不花她的钱，吃了照记进今天，也记进口味本。"
+        : "「接受主人投喂」关着，她现在不接。" ) + "</div>" +
+      '<div class="row" style="margin-top:8px">' +
+      '<input id="feedName" placeholder="喂什么，比如 白灼虾" style="flex:1;min-width:140px">' +
+      '<button class="btn primary" data-act="feed-food"' + (feedOn ? "" : " disabled") + ">喂她</button>" +
+      "</div>" +
+      '<div class="row" style="margin-top:8px">' +
+      '<input id="feedMoney" type="number" min="1" max="9999" placeholder="塞多少钱" style="width:130px">' +
+      '<button class="btn" data-act="feed-money"' + (feedOn ? "" : " disabled") + ">塞给她</button>" +
+      '<button class="btn" data-act="feed-money" data-v="100">+100</button>' +
+      '<button class="btn" data-act="feed-money" data-v="500">+500</button>' +
+      "</div></div>";
+
+    return head + salaryPanel + feedPanel +
+      '<div class="panel"><h2>买点什么</h2>' + buyable + "</div>" +
+      '<div class="panel"><h2>账本</h2>' + logs + "</div>";
+  }
+
+  // ---------- 今天 ----------
+  function viewToday() {
+    var t = S.today || { rows: [], text: "" };
+    var taste = S.taste || { loves: [], tried: [] };
+    var loves = (taste.loves || []).map(function (x) {
+      var n = +x.hits || 1;
+      var times = n > 1 ? ' <span class="src">×' + n + "</span>" : "";
+      return '<div class="task"><div class="body"><div class="ttl">❤️ ' + esc(x.name) + times + "</div>" +
+        (x.note ? '<div class="sub">' + esc(x.note) + "</div>" : "") +
+        '<div class="row" style="margin-top:6px"><button class="btn small danger" data-act="unlove" data-name="' + esc(x.name) + '">划掉</button></div>' +
+        "</div></div>";
+    }).join("");
+    var tried = (taste.tried || []).map(function (x) {
+      var verdict = x.verdict ? ' <span class="src">' + esc(x.verdict) + "</span>" : "";
+      return '<li><span class="t">' + esc(String(x.day || "").slice(5)) + "</span>" +
+        '<span class="who">' + esc(x.name) + verdict + "</span></li>";
+    }).join("");
+    var tastePanel = '<div class="panel"><h2>口味本</h2>' +
+      '<div class="hint">她记着爱吃和吃过。爱吃的会被抽得更勤；抽餐、记吃了会自动记一笔「吃过」。</div>' +
+      (loves || '<div class="hint" style="margin-top:8px">还没记过爱吃什么——聊天里发「爱吃 白灼虾」就行。</div>') +
+      (tried ? '<h2 style="margin-top:18px;font-size:15px">最近吃过</h2><ul class="timeline">' + tried + "</ul>" : "") +
+      "</div>";
+    var rows = (t.rows || []).map(function (r) {
+      return '<li><span class="t">' + esc(String(r.at || "").slice(11, 16)) + "</span>" +
+        '<span class="meal">' + esc((S.meal_labels || {})[r.meal] || "加餐") + "</span>" +
+        '<span class="who">' + esc(r.name) + "</span></li>";
+    }).join("");
+    var hist = (S.summaries || []).map(function (s) {
+      return '<div class="task"><div class="body"><div class="ttl">' + esc(s.day) + " · " + s.count + " 条</div>" +
+        '<div class="sub" style="white-space:pre-wrap">' + esc(s.text) + "</div></div></div>";
+    }).join("");
+
+    return tastePanel +
+      '<div class="panel"><h2>今天吃了啥</h2>' +
+      (rows ? '<ul class="timeline">' + rows + "</ul>" : '<div class="hint">今天还什么都没记。</div>') +
+      '<div class="row end" style="margin-top:12px">' +
+        '<button class="btn" data-act="summary">生成今日汇总</button>' +
+        '<button class="btn primary" data-act="copy-summary">复制</button>' +
+      "</div></div>" +
+      '<div class="panel"><h2>睡前汇总</h2><div class="copy-box">' + esc(t.text || "（空）") + "</div></div>" +
+      (hist ? '<div class="panel"><h2>往日归档</h2>' + hist + "</div>" : "");
+  }
+
+  // ---------- 设置 ----------
+  function viewSettings() {
+    var s = S.settings || {};
+    return '<div class="panel"><h2>推送</h2>' +
+      '<label class="sw"><input type="checkbox" data-set="push_enabled" ' + (s.push_enabled ? "checked" : "") + "> 三餐、嘴馋、睡前汇总要不要主动发</label>" +
+      '<div class="field" style="margin-top:12px"><label>发到哪个会话（留空用最近说话的）</label>' +
+        '<input data-set="target_umo" value="' + esc(s.target_umo || "") + '" placeholder="aiocqhttp:FriendMessage:2702234337"></div>' +
+      '<div class="field two">' +
+        '<div><label>睡前汇总时间</label><input type="time" data-set="summary_time" value="' + esc(s.summary_time || "23:20") + '"></div>' +
+        '<div><label>健康彩蛋概率 <b id="eggv">' + Math.round((s.egg_probability || 0) * 100) + "%</b></label>" +
+          '<input type="range" min="0" max="100" step="5" data-set="egg_probability" value="' + Math.round((s.egg_probability || 0) * 100) + '"></div>' +
+      "</div>" +
+      '<label class="sw"><input type="checkbox" data-set="avoid_tagged" ' + (s.avoid_tagged ? "checked" : "") + "> 打了「会窜稀」标签的也别抽到</label>" +
+      '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="snack_enabled" ' + (s.snack_enabled ? "checked" : "") + "> 下午和深夜随机嘴馋</label>" +
+      '<div class="row end" style="margin-top:16px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>觅食</h2>' +
+        '<div class="hint">让肥鱼自己去弄菜，不用一条条手填。来源在插件设置里的「觅食来源」调：联网搜 / 翻菜谱 / 内置种子。</div>' +
+        '<div class="field two" style="margin-top:10px">' +
+          '<div><label>每天自动添几道（0 = 不自动）</label><input type="number" min="0" max="10" data-set="forage_daily" value="' + esc(s.forage_daily || 0) + '"></div>' +
+          '<div><label>自动觅食时间</label><input type="time" data-set="forage_time" value="' + esc(s.forage_time || "07:30") + '"></div>' +
+        "</div>" +
+        '<div class="field"><label>手点「觅食」时默认找几道</label><input type="number" min="1" max="20" data-set="forage_count" value="' + esc(s.forage_count || 5) + '"></div>' +
+        '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>嘴馋（她主动跑来喊「我想吃…」）</h2>' +
+        '<label class="sw"><input type="checkbox" data-set="crave_enabled" ' + (s.crave_enabled ? "checked" : "") + "> 到点自己跑来馋一下</label>" +
+        '<div class="field two" style="margin-top:10px">' +
+          '<div><label>发给谁</label>' + sel(
+            "crave_scope",
+            [
+              { v: "private", t: "只发主人私聊" },
+              { v: "group", t: "只发群" },
+              { v: "both", t: "私聊和群都发" },
+            ],
+            s.crave_scope || "private"
+          ) + "</div>" +
+          '<div><label>嘴馋时间点（逗号分隔）</label><input data-set="crave_times" value="' + esc((s.crave_times || []).join(",") || "16:40,21:40") + '" placeholder="16:40,21:40"></div>' +
+        "</div>" +
+        '<div class="field"><label>群（群号或完整 umo，逗号分隔；留空 = 最近说过话的群）</label>' +
+          '<input data-set="crave_groups" value="' + esc(s.crave_groups || "") + '" placeholder="123456789 或 aiocqhttp:GroupMessage:123456789"></div>' +
+        '<div class="field two">' +
+          '<div><label>每次真馋上来的概率 <b id="cpv">' + Math.round((s.crave_probability || 0) * 100) + "%</b></label>" +
+            '<input type="range" min="0" max="100" step="5" data-set="crave_probability" value="' + Math.round((s.crave_probability || 0) * 100) + '"></div>' +
+          '<div><label>安静时段（别吵）</label><input data-set="crave_quiet" value="' + esc(s.crave_quiet || "02:30-07:30") + '" placeholder="02:30-07:30"></div>' +
+        "</div>" +
+        '<div class="field two">' +
+          '<div><label>每天最多馋几次</label><input type="number" min="0" max="24" data-set="crave_daily_max" value="' + esc(s.crave_daily_max || 0) + '"></div>' +
+          '<div><label>两次之间至少隔几分钟</label><input type="number" min="0" max="1440" data-set="crave_gap_min" value="' + esc(s.crave_gap_min || 0) + '"></div>' +
+        "</div>" +
+        '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>聊着聊着突然想吃</h2>' +
+        '<div class="hint">看到聊天里提到吃的，先本地筛词，再让模型判断她会不会因此馋上一个东西；命中的自动记进「想吃」。</div>' +
+        '<label class="sw" style="margin-top:10px"><input type="checkbox" data-set="ctx_enabled" ' + (s.ctx_enabled ? "checked" : "") + "> 开着这只鼻子</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="ctx_speak" ' + (s.ctx_speak ? "checked" : "") + "> 馋上了直接在群里接一句（关掉就只记心愿单，不吭声）</label>" +
+        '<div class="field two" style="margin-top:10px">' +
+          '<div><label>每句话都触发？给个概率 <b id="cxpv">' + Math.round((s.ctx_probability || 0) * 100) + "%</b></label>" +
+            '<input type="range" min="0" max="100" step="5" data-set="ctx_probability" value="' + Math.round((s.ctx_probability || 0) * 100) + '"></div>' +
+          '<div><label>同一会话冷却几分钟</label><input type="number" min="0" max="1440" data-set="ctx_cooldown_min" value="' + esc(s.ctx_cooldown_min || 0) + '"></div>' +
+        "</div>" +
+        '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>记进记忆库的日程表</h2>' +
+        '<div class="hint">记忆库那边（MemoryCompanion）有一张「她自己的一天」的日程。打开这个，饭点、加餐、嘴馋、睡前汇总会各递一条过去——<b>只写日程片段，不碰它的主记忆</b>。那边没开桥或者没装，这里安静跳过，不影响吃饭。</div>' +
+        '<label class="sw" style="margin-top:10px"><input type="checkbox" data-set="companion_schedule" ' + (s.companion_schedule ? "checked" : "") + "> 把饭桌的日程递给记忆库</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="companion_schedule_crave" ' + (s.companion_schedule_crave ? "checked" : "") + "> 嘴馋和加餐也一起记（关掉只记三餐和汇总）</label>" +
+        '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>打工与钱包</h2>' +
+        '<div class="hint">打开之后她自己会去打工挣饭钱：到点出门、干完喊一声，钱记在钱包里，可以拿去「买」菜。默认是关的，想让她过苦日子再开。</div>' +
+        '<label class="sw" style="margin-top:10px"><input type="checkbox" data-set="economy_enabled" ' + (s.economy_enabled ? "checked" : "") + "> 开钱包（开了才挣钱、才花得出去）</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="meal_cost" ' + (s.meal_cost ? "checked" : "") + "> 吃三餐也扣钱（关掉只有手动「买」才花钱）</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="feed_enabled" ' + (s.feed_enabled !== false ? "checked" : "") + "> 接受主人投喂（你请的吃了不花钱，还能直接塞钱）</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="feed_log_taste" ' + (s.feed_log_taste !== false ? "checked" : "") + "> 投喂也记进口味本</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="feed_chat_enabled" ' + (s.feed_chat_enabled !== false ? "checked" : "") + "> 聊天里也认（「喂你一口」「给你转200」自动记进去）</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="feed_chat_speak" ' + (s.feed_chat_speak !== false ? "checked" : "") + "> 认出来之后回一句</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="auto_add_enabled" ' + (s.auto_add_enabled !== false ? "checked" : "") + "> 聊天里提到没见过的吃的，先抠出来</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="auto_add_review" ' + (s.auto_add_review !== false ? "checked" : "") + "> 先进待审区，我点头才进食物池</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="auto_notify" ' + (s.auto_notify ? "checked" : "") + "> 记下食物就发消息（关着就完全不出声）</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="pending_notify" ' + (s.pending_notify ? "checked" : "") + "> 我点头收下之后，另发一条消息告诉我在哪</label>" +
+        '<div class="field"><label>每天最多补几条</label><input type="number" min="0" max="30" data-set="auto_add_daily" value="' + esc(s.auto_add_daily || 0) + '">' +
+          '<div class="hint">提得越多池子越乱，默认 10 条封顶。</div></div>' +
+        '<div class="field two" style="margin-top:10px">' +
+          '<div><label>开钱包时先垫多少零花</label><input type="number" min="0" max="9999" data-set="wallet_start" value="' + esc(s.wallet_start || 0) + '"></div>' +
+          '<div><label>每天最多打几份工</label><input type="number" min="0" max="20" data-set="job_daily_max" value="' + esc(s.job_daily_max || 0) + '"></div>' +
+        "</div>" +
+        '<div class="field two" style="margin-top:10px">' +
+          '<div><label>每天几点自己出门（留空就不定时）</label><input type="time" data-set="job_time" value="' + esc(s.job_time || "") + '"></div>' +
+          '<div><label>到点真出门的概率 <b id="jpv">' + Math.round((s.job_probability || 0) * 100) + "%</b></label>" +
+            '<input type="range" min="0" max="100" step="5" data-set="job_probability" value="' + Math.round((s.job_probability || 0) * 100) + '"></div>' +
+        "</div>" +
+        '<div class="field"><label>干活白干的概率 <b id="jfv">' + Math.round((s.job_flop_rate || 0) * 100) + "%</b>（打翻、被扣钱、白跑一趟）</label>" +
+          '<input type="range" min="0" max="100" step="5" data-set="job_flop_rate" value="' + Math.round((s.job_flop_rate || 0) * 100) + '"></div>' +
+        '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>吃上了，去群里冒个泡</h2>' +
+        '<div class="hint">一到吃饭、加餐、自己买、或者被你投喂的时候，她可能跑到群里说一句「有点馋了，先吃点XX」这种话。私聊不算——只冒群。默认开着，但同一小时内最多冒几次由间隔卡着。</div>' +
+        '<label class="sw" style="margin-top:10px"><input type="checkbox" data-set="eat_bubble_enabled" ' + (s.eat_bubble_enabled !== false ? "checked" : "") + "> 吃上了去群里说一句</label>" +
+        '<div class="field"><label>发到哪个群（群号，多个用逗号分开；留空 = 最近说话的那个群）</label><input type="text" data-set="eat_bubble_groups" placeholder="比如 123456789" value="' + esc(s.eat_bubble_groups || "") + '"></div>' +
+        '<div class="field"><label>真冒泡的概率 <b id="ebp">' + Math.round((s.eat_bubble_probability != null ? s.eat_bubble_probability : 0.8) * 100) + "%</b></label>" +
+          '<input type="range" min="0" max="100" step="5" data-set="eat_bubble_probability" value="' + Math.round((s.eat_bubble_probability != null ? s.eat_bubble_probability : 0.8) * 100) + '"></div>' +
+        '<div class="field"><label>两次冒泡至少隔多少分钟（防刷屏）</label><input type="number" min="0" max="1440" data-set="eat_bubble_gap_min" value="' + esc(s.eat_bubble_gap_min != null ? s.eat_bubble_gap_min : 30) + '"></div>' +
+        '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>工资卡（接排班工坊）</h2>' +
+        '<div class="hint">排班、打卡、罚款、扣款全交给「排班工坊」那个插件管；这边<b>只读</b>它的库，把每天该拿的工钱折进钱包。她的员工档案是 <code>feiyu_kitchen:self</code>，月薪 8000，双休、09:00–18:00。' +
+        '一天大概折 ' + ((S.salary && S.salary.card && S.salary.card.daily) || "—") + ' 块。</div>' +
+        '<label class="sw" style="margin-top:10px"><input type="checkbox" data-set="salary_enabled" ' + (s.salary_enabled ? "checked" : "") + "> 开工资卡（开了才读工时、才结工钱）</label>" +
+        '<div class="field two" style="margin-top:10px">' +
+          '<div><label>每天几点结当天的工钱</label><input type="time" data-set="salary_settle_time" value="' + esc(s.salary_settle_time || "") + '"></div>' +
+          '<div><label>折算系数（1 = 全额进钱包）</label><input type="number" min="0" max="3" step="0.1" data-set="salary_rate" value="' + esc(s.salary_rate != null ? s.salary_rate : 1) + '"></div>' +
+        "</div>" +
+        '<div class="field"><label>员工档案 key（排班工坊里认的那一行）</label><input type="text" data-set="salary_worker" value="' + esc(s.salary_worker || "") + '"></div>' +
+        '<div class="field"><label>库路径（留空 = 自动找 data/plugin_data/astrbot_plugin_shift_board/shift_board.db）</label><input type="text" data-set="salary_db" value="' + esc(s.salary_db || "") + '"></div>' +
+        '<div class="row" style="margin-top:10px">' +
+          '<button class="btn" data-act="seed">给她建员工档案</button>' +
+          '<button class="btn" data-act="salary">读一次工资卡</button>' +
+        "</div>" +
+        '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
+      "</div>" +
+      '<div class="panel"><h2>数据</h2>' +
+        '<div class="hint">全部存在插件数据目录的 kitchen.json 里；口味本单独在 taste.json。改坏了可以删掉它，会重新开一张空桌子。</div>' +
+      "</div>";
+  }
+
+  // ---------- 弹窗表单 ----------
+  function openSheet(title, fields, onSave) {
+    var m = document.getElementById("modal");
+    var s = document.getElementById("sheet");
+    var html = "<h2>" + esc(title) + "</h2>";
+    fields.forEach(function (f) {
+      html += '<div class="field"><label>' + esc(f.label) + "</label>" + f.html + "</div>";
+    });
+    html += '<div class="foot"><button class="btn" data-sheet="close">取消</button>' +
+      '<button class="btn primary" data-sheet="save">保存</button></div>';
+    s.innerHTML = html;
+    m.classList.remove("hidden");
+    s._onSave = onSave;
+    var first = s.querySelector("input,textarea");
+    if (first) setTimeout(function () { first.focus(); }, 30);
+  }
+
+  function closeSheet() {
+    document.getElementById("modal").classList.add("hidden");
+    document.getElementById("sheet")._onSave = null;
+  }
+
+  function tagEditor(tags) {
+    var presets = S.tag_presets || [];
+    var cur = tags || [];
+    var chips = presets.map(function (p) {
+      return '<button type="button" class="chip ' + (cur.indexOf(p) >= 0 ? "on" : "") + '" data-tag="' + esc(p) + '">' + esc(p) + "</button>";
+    }).join("");
+    return '<div class="chips" id="tagChips">' + chips + "</div>" +
+      '<input id="tagCustom" style="margin-top:8px" placeholder="其他标签，逗号分隔" value="' +
+        esc(cur.filter(function (t) { return presets.indexOf(t) < 0; }).join(",")) + '">';
+  }
+
+  function readTags() {
+    var out = [];
+    document.querySelectorAll("#tagChips .chip.on").forEach(function (b) { out.push(b.dataset.tag); });
+    var custom = (document.getElementById("tagCustom") || {}).value || "";
+    custom.split(/[,，、]/).forEach(function (t) {
+      t = t.trim();
+      if (t && out.indexOf(t) < 0) out.push(t);
+    });
+    return out;
+  }
+
+  function openFood(item) {
+    var it = item || {};
+    var catOpts = (S.categories || []).map(function (c) {
+      return '<option value="' + esc(c) + '"' + (it.category === c ? " selected" : "") + ">" + esc(c) + "</option>";
+    }).join("");
+    openSheet(item ? "改一道菜" : "加一道菜", [
+      { label: "名字", html: '<input id="fName" value="' + esc(it.name || "") + '" placeholder="番茄牛腩饭">' },
+      { label: "分类", html: '<select id="fCat">' + catOpts + "</select>" },
+      { label: "多少钱（0 = 按分类默认价）", html: '<input id="fPrice" type="number" min="0" max="9999" value="' + esc(it.price || 0) + '">' },
+      { label: "标签", html: tagEditor(it.tags) },
+      { label: "备注", html: '<input id="fNote" value="' + esc(it.note || "") + '" placeholder="哪家店、什么做法">' }
+    ], async function () {
+      var body = {
+        name: document.getElementById("fName").value.trim(),
+        category: document.getElementById("fCat").value,
+        price: Number(document.getElementById("fPrice").value) || 0,
+        tags: readTags(),
+        note: document.getElementById("fNote").value.trim()
+      };
+      if (item) body.id = item.id;
+      if (!body.name) { toast("名字不能空", true); return false; }
+      var res = await call("food", body);
+      applySnap(res); closeSheet(); render(); toast(item ? "改好了" : "加进池子了");
+      return true;
+    });
+  }
+
+  function openForage() {
+    var s = S.settings || {};
+    var catOpts = '<option value="">随便挑（五类都撒）</option>' +
+      (S.categories || []).map(function (c) {
+        return '<option value="' + esc(c) + '">' + esc(c) + "</option>";
+      }).join("");
+    openSheet("让肥鱼去觅食", [
+      { label: "想吃哪一类", html: '<select id="gCat">' + catOpts + "</select>" },
+      { label: "找几道", html: '<input id="gCount" type="number" min="1" max="20" value="' + esc(s.forage_count || 5) + '">' },
+      { label: "去哪儿找", html: '<div class="sub">' + esc(SRC_DESC.auto) + "（在插件设置页可改来源）</div>" }
+    ], async function () {
+      var cat = document.getElementById("gCat").value || null;
+      var n = parseInt(document.getElementById("gCount").value, 10) || 5;
+      closeSheet();
+      toast("🐟 出门转一圈，找吃的去了……", false, 120000);
+      try {
+        var res = await call("forage", { category: cat, count: n });
+        applySnap(res);
+        render();
+        var items = res.items || [];
+        if (!items.length) {
+          toast("转了一圈没找到新鲜的（" + ((res.tried || []).join("/") || "空手") + "）", true, 4000);
+        } else {
+          toast("添了 " + items.length + " 道 · " + (SRC_LABEL[res.source] || "找来的"), false, 4000);
+        }
+      } catch (err) {
+        toast("菜场没应声：" + (err.message || err), true, 4000);
+      }
+      return true;
+    });
+    var goBtn = document.querySelector("#sheet .foot .primary");
+    if (goBtn) goBtn.textContent = "出门找";
+  }
+
+  function openTravel(item) {
+    var it = item || {};
+    openSheet("加个目的地", [
+      { label: "目的地", html: '<input id="tPlace" value="' + esc(it.place || "") + '" placeholder="潮汕">' },
+      { label: "必吃（逗号分隔）", html: '<input id="tEat" value="' + esc((it.must_eat || []).join(",")) + '" placeholder="牛肉火锅,牛肉丸">' },
+      { label: "备注", html: '<input id="tNote" value="' + esc(it.note || "") + '" placeholder="想吃哪家、几月去">' }
+    ], async function () {
+      var place = document.getElementById("tPlace").value.trim();
+      if (!place) { toast("写个目的地", true); return false; }
+      var res = await call("travel", {
+        place: place,
+        must_eat: document.getElementById("tEat").value,
+        note: document.getElementById("tNote").value.trim()
+      });
+      applySnap(res); closeSheet(); render(); toast("记下了");
+      return true;
+    });
+  }
+
+  function openCook(item) {
+    var it = item || {};
+    openSheet(item ? "改菜谱" : "新菜谱", [
+      { label: "菜名", html: '<input id="cDish" value="' + esc(it.dish || "") + '" placeholder="番茄炒蛋">' },
+      { label: "食材（逗号分隔）", html: '<input id="cIng" value="' + esc((it.ingredients || []).join(",")) + '" placeholder="番茄2个,鸡蛋3个,盐">' },
+      { label: "步骤（一行一步）", html: '<textarea id="cSteps" placeholder="番茄切块&#10;鸡蛋打散炒熟盛出&#10;番茄炒出汁，回锅拌匀">' + esc((it.steps || []).join("\n")) + "</textarea>" },
+      { label: "备注", html: '<input id="cNote" value="' + esc(it.note || "") + '" placeholder="火候、替换食材">' }
+    ], async function () {
+      var dish = document.getElementById("cDish").value.trim();
+      if (!dish) { toast("写个菜名", true); return false; }
+      var body = {
+        dish: dish,
+        ingredients: document.getElementById("cIng").value,
+        steps: document.getElementById("cSteps").value,
+        note: document.getElementById("cNote").value.trim()
+      };
+      if (item) body.id = item.id;
+      var res = await call("cook", body);
+      applySnap(res); closeSheet(); render(); toast("菜谱存好了");
+      return true;
+    });
+  }
+
+  // ---------- 事件 ----------
+  document.addEventListener("click", async function (e) {
+    var tabBtn = e.target.closest("[data-tab]");
+    if (tabBtn) {
+      tab = tabBtn.dataset.tab;
+      lastRoll = null;
+      render();
+      return;
+    }
+    var sb = e.target.closest("[data-sheet]");
+    if (sb) {
+      if (sb.dataset.sheet === "close") { closeSheet(); return; }
+      var sheet = document.getElementById("sheet");
+      if (!sheet._onSave) return;
+      sb.disabled = true;
+      try {
+        var keep = await sheet._onSave();
+        if (keep === false) sb.disabled = false;
+      } catch (err) {
+        sb.disabled = false;
+        toast(err.message || "没保存上", true);
+      }
+      return;
+    }
+    var tagBtn = e.target.closest("[data-tag]");
+    if (tagBtn) { tagBtn.classList.toggle("on"); return; }
+
+    var el = e.target.closest("[data-act]");
+    if (!el) return;
+    var act = el.dataset.act;
+
+    try {
+      if (act === "cat") { catFilter = el.dataset.v; render(); return; }
+      if (act === "add-food") { openFood(null); return; }
+      if (act === "forage") { openForage(); return; }
+      if (act === "approve") {
+        el.disabled = true;
+        try {
+          var ap = await call("pending", { action: "approve", id: el.dataset.id });
+          applySnap(ap); render();
+          toast("✅ 收下了：" + (ap.approved || ""));
+        } finally { el.disabled = false; }
+        return;
+      }
+      if (act === "reject") {
+        el.disabled = true;
+        try {
+          var rj = await call("pending", { action: "reject", id: el.dataset.id });
+          applySnap(rj); render();
+          toast("退掉了");
+        } finally { el.disabled = false; }
+        return;
+      }
+      if (act === "approve-all") {
+        el.disabled = true;
+        try {
+          var aa = await call("pending", { action: "approve_all" });
+          applySnap(aa); render();
+          toast("✅ 全收下了 " + (aa.approved || 0) + " 条");
+        } finally { el.disabled = false; }
+        return;
+      }
+      if (act === "clear-pending") {
+        el.disabled = true;
+        try {
+          var cp = await call("pending", { action: "clear" });
+          applySnap(cp); render();
+          toast("清掉了 " + (cp.cleared || 0) + " 条");
+        } finally { el.disabled = false; }
+        return;
+      }
+      if (act === "love") {
+        var lr = await call("love", { name: el.dataset.name || "" });
+        applySnap(lr); render();
+        toast("❤ 记进口味本了：" + ((lr.love || {}).name || ""));
+        return;
+      }
+      if (act === "unlove") {
+        var ur = await call("unlove", { name: el.dataset.name || "" });
+        applySnap(ur); render();
+        toast("划掉了：" + (ur.removed || ""));
+        return;
+      }
+      if (act === "crave") {
+        toast("（尾巴一甩）跑去馋了……", false, 30000);
+        var rc = await call("crave", { force: true });
+        applySnap(rc); render();
+        var cv = rc.crave || {};
+        toast(cv.ok ? "已经跟她说上了：想吃「" + (cv.name || "") + "」" : "这次没馋：" + (cv.reason || ""), !cv.ok);
+        return;
+      }
+      if (act === "ctx") {
+        toast("翻聊天记录去了……", false, 60000);
+        var rx = await call("ctx", { text: "" });
+        applySnap(rx); render();
+        if (rx.hit) {
+          var h = rx.hint || {};
+          toast("她馋上了：" + (h.name || "") + (h.why ? "（" + h.why + "）" : ""));
+        } else {
+          toast("刚聊的没把她馋到");
+        }
+        return;
+      }
+      if (act === "edit-food") {
+        var f = (S.foods || []).find(function (x) { return x.id === el.dataset.id; });
+        if (f) openFood(f);
+        return;
+      }
+      if (act === "go-settings") { tab = "settings"; renderTabs(); render(); return; }
+      if (act === "job") {
+        toast("（围裙一系）出门干活去了……", false, 30000);
+        var jr = await call("job", { force: true });
+        applySnap(jr); render();
+        toast(jr.text || "干完回来了", false, 6000);
+        return;
+      }
+      if (act === "buy") {
+        var br = await call("buy", { name: el.dataset.name || "" });
+        applySnap(br); render();
+        toast("🛒 买了" + ((br.bought || {}).name || "") + "，花 " + (br.price || 0) + " 块");
+        return;
+      }
+      if (act === "feed-food") {
+        var fn = (document.getElementById("feedName") || {}).value || "";
+        if (!fn.trim()) { toast("喂什么呀，写个名字", true); return; }
+        var ffr = await call("feed", { name: fn.trim() });
+        applySnap(ffr); render();
+        toast("🍚 她吃了" + ((ffr.fed || {}).name || fn) + "，没动自己的钱");
+        return;
+      }
+      if (act === "feed-money") {
+        var fv = +el.dataset.v;
+        if (!fv) {
+          var fi = document.getElementById("feedMoney");
+          fv = fi ? Number(fi.value) : 0;
+        }
+        if (!fv || fv <= 0) { toast("塞多少？", true); return; }
+        var fmr = await call("feed", { amount: fv });
+        applySnap(fmr); render();
+        toast("💰 塞了 " + fv + " 块，现在身上 " + (fmr.money || 0) + " 块");
+        return;
+      }
+      if (act === "money") {
+        var mr = await call("money", { delta: +el.dataset.v || 0 });
+        applySnap(mr); render();
+        toast("钱包动了：" + el.dataset.v);
+        return;
+      }
+      if (act === "salary") {
+        var sr = await call("salary", {});
+        if (sr.card) { S.salary = { card: sr.card, settled_today: sr.settled_today }; }
+        render();
+        toast(sr.card && sr.card.enabled ? "工资卡刷新了" : ((sr.card || {}).reason || "还没通"));
+        return;
+      }
+      if (act === "settle") {
+        toast("💼 去财务那儿结今天的工钱……", false, 20000);
+        var str = await call("settle", {});
+        applySnap(str); render();
+        toast("💼 到账 " + ((str.settled || {}).amount || 0) + " 块");
+        return;
+      }
+      if (act === "seed") {
+        var dr = await call("seed", {});
+        if (dr.card) { S.salary = { card: dr.card, settled_today: false }; }
+        render();
+        toast(dr.seeded ? "档案建好了（月薪 8000）" : "档案本来就在");
+        return;
+      }
+      if (act === "dream") {
+        el.disabled = true;
+        toast("🧠 她在想下一个要去吃的地方……", false, 60000);
+        try {
+          var dm = await call("dream", {});
+          applySnap(dm); render();
+          toast("🗺 想好了：" + ((dm.item || {}).place || ""));
+        } catch (e2) {
+          el.disabled = false;
+          toast(e2.message || "她这次没想出来", true);
+        }
+        return;
+      }
+      if (act === "recipe") {
+        el.disabled = true;
+        toast("🧠 她在翻冰箱……", false, 60000);
+        try {
+          var rp = await call("recipe", {});
+          applySnap(rp); render();
+          toast("👩‍🍳 写好了：" + ((rp.item || {}).dish || "") + "，食材和步骤都在里面");
+        } catch (e3) {
+          el.disabled = false;
+          toast(e3.message || "她这次没写出来", true);
+        }
+        return;
+      }
+      if (act === "bubble") {
+        el.disabled = true;
+        try {
+          var bb = await call("bubble", {});
+          toast("📣 群里冒泡成功：" + (bb.bubble || ""));
+        } catch (e4) {
+          toast("📣 冒不出去 —— " + (e4.message || "没发出去"), true);
+        }
+        el.disabled = false;
+        return;
+      }
+      if (act === "add-travel") { openTravel(null); return; }
+      if (act === "add-cook") { openCook(null); return; }
+      if (act === "edit-cook") {
+        var c = (S.cook || []).find(function (x) { return x.id === el.dataset.id; });
+        if (c) openCook(c);
+        return;
+      }
+      if (act === "del") {
+        el.disabled = true;
+        try {
+          var r1 = await call("delete", { collection: el.dataset.table, id: el.dataset.id });
+          applySnap(r1); render(); toast("删掉了");
+        } catch (e) {
+          el.disabled = false;
+          toast(e.message || "删不掉，再看一眼", true);
+        }
+        return;
+      }
+      if (act === "done") {
+        var r2 = await call("done", { collection: el.dataset.table, id: el.dataset.id, done: true });
+        applySnap(r2); render(); toast("打卡完成");
+        return;
+      }
+      if (act === "cook-done") {
+        var r2b = await call("done", { collection: "cook", id: el.dataset.id, done: true });
+        applySnap(r2b);
+        await call("log", { text: "自己做的" + (r2b.item && r2b.item.dish || "一道菜") });
+        render(); toast("做成了，记进今天");
+        return;
+      }
+      if (act === "roll" || act === "roll-cat") {
+        el.disabled = true;
+        var body = {};
+        if (act === "roll-cat") body.category = el.dataset.v;
+        var rr = await call("roll", body);
+        lastRoll = rr.result || null;
+        applySnap(rr); render();
+        el.disabled = false;
+        return;
+      }
+      if (act === "add-wish") {
+        var wt = document.getElementById("wishText");
+        var wn = document.getElementById("wishNote");
+        if (!wt.value.trim()) { toast("先写想吃什么", true); return; }
+        var r3 = await call("wish", { text: wt.value.trim(), note: wn.value.trim() });
+        applySnap(r3); render(); toast("攒进心愿单了");
+        return;
+      }
+      if (act === "add-log") {
+        var lt = document.getElementById("logText");
+        if (!lt.value.trim()) { toast("吃了什么？", true); return; }
+        var r4 = await call("log", { text: lt.value.trim() });
+        applySnap(r4); render(); toast("记下了");
+        return;
+      }
+      if (act === "add-avoid") {
+        var an = document.getElementById("avName");
+        var ar = document.getElementById("avReason");
+        if (!an.value.trim()) { toast("写上忌什么", true); return; }
+        var r5 = await call("avoid", { name: an.value.trim(), reason: ar.value.trim() });
+        applySnap(r5); render(); toast("记下了，抽餐会绕开");
+        return;
+      }
+      if (act === "summary") {
+        var r6 = await call("summary", {});
+        applySnap(r6); render(); toast("已归档进日程");
+        return;
+      }
+      if (act === "copy-summary") {
+        var text = (S.today && S.today.text) || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("复制好了");
+        } catch (err) {
+          toast("浏览器不让复制，手动选一下", true);
+        }
+        return;
+      }
+      if (act === "save-settings") {
+        var patch = {
+          push_enabled: document.querySelector('[data-set="push_enabled"]').checked,
+          snack_enabled: document.querySelector('[data-set="snack_enabled"]').checked,
+          avoid_tagged: document.querySelector('[data-set="avoid_tagged"]').checked,
+          target_umo: document.querySelector('[data-set="target_umo"]').value.trim(),
+          summary_time: document.querySelector('[data-set="summary_time"]').value,
+          egg_probability: Number(document.querySelector('[data-set="egg_probability"]').value) / 100,
+          forage_time: document.querySelector('[data-set="forage_time"]').value,
+          forage_daily: Number(document.querySelector('[data-set="forage_daily"]').value),
+          forage_count: Number(document.querySelector('[data-set="forage_count"]').value),
+          crave_enabled: document.querySelector('[data-set="crave_enabled"]').checked,
+          crave_scope: document.querySelector('[data-set="crave_scope"]').value,
+          crave_groups: document.querySelector('[data-set="crave_groups"]').value.trim(),
+          crave_times: document.querySelector('[data-set="crave_times"]').value.trim(),
+          crave_probability: Number(document.querySelector('[data-set="crave_probability"]').value) / 100,
+          crave_daily_max: Number(document.querySelector('[data-set="crave_daily_max"]').value),
+          crave_gap_min: Number(document.querySelector('[data-set="crave_gap_min"]').value),
+          crave_quiet: document.querySelector('[data-set="crave_quiet"]').value.trim(),
+          ctx_enabled: document.querySelector('[data-set="ctx_enabled"]').checked,
+          ctx_speak: document.querySelector('[data-set="ctx_speak"]').checked,
+          ctx_probability: Number(document.querySelector('[data-set="ctx_probability"]').value) / 100,
+          ctx_cooldown_min: Number(document.querySelector('[data-set="ctx_cooldown_min"]').value),
+          companion_schedule: document.querySelector('[data-set="companion_schedule"]').checked,
+          companion_schedule_crave: document.querySelector('[data-set="companion_schedule_crave"]').checked,
+          economy_enabled: document.querySelector('[data-set="economy_enabled"]').checked,
+          meal_cost: document.querySelector('[data-set="meal_cost"]').checked,
+          feed_enabled: document.querySelector('[data-set="feed_enabled"]').checked,
+          feed_log_taste: document.querySelector('[data-set="feed_log_taste"]').checked,
+          feed_chat_enabled: document.querySelector('[data-set="feed_chat_enabled"]').checked,
+          feed_chat_speak: document.querySelector('[data-set="feed_chat_speak"]').checked,
+          auto_add_enabled: document.querySelector('[data-set="auto_add_enabled"]').checked,
+        auto_add_review: document.querySelector('[data-set="auto_add_review"]').checked,
+          auto_notify: document.querySelector('[data-set="auto_notify"]').checked,
+        pending_notify: document.querySelector('[data-set="pending_notify"]').checked,
+          auto_add_daily: Number(document.querySelector('[data-set="auto_add_daily"]').value),
+          eat_bubble_enabled: document.querySelector('[data-set="eat_bubble_enabled"]').checked,
+          eat_bubble_groups: document.querySelector('[data-set="eat_bubble_groups"]').value.trim(),
+          eat_bubble_probability: Number(document.querySelector('[data-set="eat_bubble_probability"]').value) / 100,
+          eat_bubble_gap_min: Number(document.querySelector('[data-set="eat_bubble_gap_min"]').value),
+          wallet_start: Number(document.querySelector('[data-set="wallet_start"]').value),
+          job_daily_max: Number(document.querySelector('[data-set="job_daily_max"]').value),
+          job_time: document.querySelector('[data-set="job_time"]').value,
+          job_probability: Number(document.querySelector('[data-set="job_probability"]').value) / 100,
+          job_flop_rate: Number(document.querySelector('[data-set="job_flop_rate"]').value) / 100,
+          salary_enabled: document.querySelector('[data-set="salary_enabled"]').checked,
+          salary_settle_time: document.querySelector('[data-set="salary_settle_time"]').value,
+          salary_rate: Number(document.querySelector('[data-set="salary_rate"]').value),
+          salary_worker: document.querySelector('[data-set="salary_worker"]').value.trim(),
+          salary_db: document.querySelector('[data-set="salary_db"]').value.trim()
+        };
+        var r7 = await call("settings", patch);
+        applySnap(r7); render(); toast("设置保存了");
+        return;
+      }
+    } catch (err) {
+      toast(err.message || "操作没成功", true);
+    }
+  });
+
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.id === "fq") { query = t.value.trim(); render(); }
+    if (t.dataset && t.dataset.set === "snack_probability") {
+      var pv = document.getElementById("probv");
+      if (pv) pv.textContent = t.value + "%";
+      saveQuick(t.dataset.set, Number(t.value) / 100);
+    }
+    if (t.dataset && t.dataset.set === "egg_probability") {
+      var ev = document.getElementById("eggv");
+      if (ev) ev.textContent = t.value + "%";
+    }
+    if (t.dataset && t.dataset.set === "eat_bubble_probability") {
+      var eb = document.getElementById("ebp");
+      if (eb) eb.textContent = t.value + "%";
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (!t.dataset || !t.dataset.set) return;
+    var key = t.dataset.set;
+    if (key === "meal_times") {
+      var body = { meal_times: {} };
+      body.meal_times[t.dataset.meal] = t.value;
+      saveQuick(null, null, body);
+      return;
+    }
+    if (key === "snack_windows" || key === "summary_time") {
+      var b2 = {};
+      b2[key] = t.value;
+      saveQuick(null, null, b2);
+    }
+  });
+
+  var saveTimer = null;
+  function saveQuick(key, val, body) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async function () {
+      try {
+        var payload = body || {};
+        if (key) payload[key] = val;
+        var r = await call("settings", payload);
+        S.settings = r.item || S.settings;
+        if (r.snapshot) S = r.snapshot;
+        renderStats();
+      } catch (err) {
+        toast(err.message || "没保存上", true);
+      }
+    }, 400);
+  }
+
+  document.getElementById("modal").addEventListener("click", function (e) {
+    if (e.target.id === "modal") closeSheet();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSheet();
+  });
+
+  // ---------- 启动 ----------
+  function boot() {
+    render();
+    call("state").then(function (res) {
+      S = res;
+      render();
+      if (S.settings && S.settings.salary_enabled) {
+        call("salary", {}).then(function (sr) {
+          if (sr && sr.card) {
+            S.salary = { card: sr.card, settled_today: sr.settled_today };
+            render();
+          }
+        }).catch(function () {});
+      }
+    }).catch(function (err) {
+      document.getElementById("view").innerHTML =
+        '<div class="empty"><b>桌子没摆上</b>' + esc(err.message || "接口没通") + "</div>";
+    });
+  }
+
+  if (A && typeof A.ready === "function") {
+    Promise.resolve(A.ready()).then(boot).catch(boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

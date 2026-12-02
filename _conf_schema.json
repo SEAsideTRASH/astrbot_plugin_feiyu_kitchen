@@ -1,0 +1,303 @@
+{
+  "push_enabled": {
+    "description": "定时推送",
+    "type": "bool",
+    "default": true,
+    "hint": "关掉后三餐、加餐、睡前汇总都不再主动发消息，面板和命令仍可用。"
+  },
+  "target_umo": {
+    "description": "推送会话",
+    "type": "string",
+    "default": "",
+    "hint": "留空则自动用最近一次跟机器人说话的会话。格式如 aiocqhttp:FriendMessage:2702234337。"
+  },
+  "breakfast_time": {"description": "早餐时间", "type": "string", "default": "08:00"},
+  "lunch_time": {"description": "午餐时间", "type": "string", "default": "12:00"},
+  "dinner_time": {"description": "晚餐时间", "type": "string", "default": "18:30"},
+  "snack_enabled": {"description": "下午和深夜嘴馋", "type": "bool", "default": true},
+  "snack_windows": {
+    "description": "嘴馋时间点",
+    "type": "string",
+    "default": "15:30,23:00",
+    "hint": "逗号分隔的 HH:MM，到点按概率抽一顿加餐。"
+  },
+  "snack_probability": {
+    "description": "嘴馋概率",
+    "type": "float",
+    "default": 0.6,
+    "slider": {"min": 0, "max": 1, "step": 0.05}
+  },
+  "summary_time": {"description": "睡前汇总时间", "type": "string", "default": "23:20"},
+  "egg_probability": {
+    "description": "健康彩蛋概率",
+    "type": "float",
+    "default": 0.25,
+    "slider": {"min": 0, "max": 1, "step": 0.05}
+  },
+  "avoid_tagged": {
+    "description": "抽餐也避开「会窜稀」标签",
+    "type": "bool",
+    "default": true
+  },
+  "forage_source": {
+    "description": "觅食来源",
+    "type": "string",
+    "default": "auto",
+    "hint": "auto=先联网搜、搜不到再让模型想；web=只用 AstrBot 已配的联网搜索；llm=只用模型翻菜谱；seed=只从内置种子库里挑。"
+  },
+  "forage_count": {
+    "description": "一次觅食找几道",
+    "type": "int",
+    "default": 5,
+    "slider": {"min": 1, "max": 20, "step": 1}
+  },
+  "forage_time": {"description": "每天自动觅食时间", "type": "string", "default": "07:30"},
+  "forage_daily": {
+    "description": "每天自动添几道",
+    "type": "int",
+    "default": 3,
+    "slider": {"min": 0, "max": 10, "step": 1},
+    "hint": "0 = 不自动添，只在你说「觅食」或点面板按钮时才去找。"
+  },
+  "crave_enabled": {
+    "description": "主动嘴馋",
+    "type": "bool",
+    "default": true,
+    "hint": "到点自己跑来跟你说想吃某样东西。面板「嘴馋」一块里还能细化。"
+  },
+  "crave_scope": {
+    "description": "嘴馋发给谁",
+    "type": "string",
+    "default": "private",
+    "hint": "private=只发主人私聊；group=只发群；both=两边都发。"
+  },
+  "crave_groups": {
+    "description": "嘴馋发到哪些群",
+    "type": "string",
+    "default": "",
+    "hint": "群号或完整 umo，逗号分隔。留空则用最近说过话的那个群。"
+  },
+  "crave_times": {
+    "description": "嘴馋时间点",
+    "type": "string",
+    "default": "16:40,21:40",
+    "hint": "逗号分隔的 HH:MM。"
+  },
+  "crave_probability": {
+    "description": "每次真馋上来的概率",
+    "type": "float",
+    "default": 0.5,
+    "slider": {"min": 0, "max": 1, "step": 0.05}
+  },
+  "crave_daily_max": {
+    "description": "每天最多馋几次",
+    "type": "int",
+    "default": 2,
+    "slider": {"min": 0, "max": 12, "step": 1}
+  },
+  "crave_gap_min": {
+    "description": "两次之间至少隔几分钟",
+    "type": "int",
+    "default": 180,
+    "slider": {"min": 0, "max": 720, "step": 10}
+  },
+  "crave_quiet": {
+    "description": "安静时段",
+    "type": "string",
+    "default": "02:30-07:30",
+    "hint": "形如 02:30-07:30，跨午夜也认。这个时段不主动馋。"
+  },
+  "ctx_enabled": {
+    "description": "聊着聊着突然想吃",
+    "type": "bool",
+    "default": true,
+    "hint": "看到聊天里提到吃的，就让模型判断她会不会因此馋上一样，命中的记进「想吃」心愿单。"
+  },
+  "ctx_probability": {
+    "description": "上下文触发概率",
+    "type": "float",
+    "default": 0.4,
+    "slider": {"min": 0, "max": 1, "step": 0.05}
+  },
+  "ctx_cooldown_min": {
+    "description": "同一会话冷却几分钟",
+    "type": "int",
+    "default": 20,
+    "slider": {"min": 0, "max": 240, "step": 5}
+  },
+  "ctx_speak": {
+    "description": "馋上了直接在群里接一句",
+    "type": "bool",
+    "default": false,
+    "hint": "关着就只安静记进心愿单，不吭声。"
+  },
+  "companion_schedule": {
+    "description": "把饭桌日程递给记忆库",
+    "type": "bool",
+    "default": false,
+    "hint": "打开后，三餐、加餐、嘴馋、睡前汇总会各写一条 schedule_fragment 进 MemoryCompanion 的日程。只写日程片段，不碰它的主记忆。"
+  },
+  "companion_schedule_crave": {
+    "description": "嘴馋和加餐也写进日程",
+    "type": "bool",
+    "default": true,
+    "hint": "关掉只记三餐和睡前汇总。"
+  },
+  "economy_enabled": {
+    "description": "开钱包（打工挣钱）",
+    "type": "bool",
+    "default": false,
+    "hint": "打开之后她才会去打工挣饭钱、也才花得出去。默认关着，想过苦日子再开。"
+  },
+  "wallet_start": {
+    "description": "开钱包时先垫多少零花",
+    "type": "int",
+    "default": 2000,
+    "slider": {"min": 0, "max": 5000, "step": 100},
+    "hint": "只在第一次开钱包时生效一次。"
+  },
+  "job_daily_max": {
+    "description": "每天最多打几份工",
+    "type": "int",
+    "default": 3,
+    "slider": {"min": 0, "max": 12, "step": 1}
+  },
+  "job_time": {
+    "description": "每天几点自己出门打工",
+    "type": "string",
+    "default": "10:30",
+    "hint": "HH:MM，留空就不定时出门。"
+  },
+  "job_probability": {
+    "description": "到点真出门的概率",
+    "type": "float",
+    "default": 0.8,
+    "slider": {"min": 0, "max": 1, "step": 0.05}
+  },
+  "job_flop_rate": {
+    "description": "干活白干的概率",
+    "type": "float",
+    "default": 0.15,
+    "slider": {"min": 0, "max": 1, "step": 0.05},
+    "hint": "打翻、被扣钱、白跑一趟。"
+  },
+  "meal_cost": {
+    "description": "吃三餐也扣钱",
+    "type": "bool",
+    "default": false,
+    "hint": "关着只有面板上手动「买」才花钱；开着抽到贵的可能吃不起。"
+  },
+  "feed_enabled": {
+    "description": "接受主人投喂",
+    "type": "bool",
+    "default": true,
+    "hint": "开着时，你「投喂 白灼虾」或塞钱她都接，不花自己的工钱。"
+  },
+  "feed_log_taste": {
+    "description": "投喂也记进口味本",
+    "type": "bool",
+    "default": true
+  },
+  "feed_chat_enabled": {
+    "description": "聊天里也认投喂",
+    "type": "bool",
+    "default": true,
+    "hint": "打开后你在 QQ 里说「喂你一口」「给你转200」这类话，饭桌会识别并记进账上，不用打命令。"
+  },
+  "feed_chat_speak": {
+    "description": "认出来后回一句",
+    "type": "bool",
+    "default": true
+  },
+  "auto_add_enabled": {
+    "description": "聊天里提到没见过的吃的就自动入库",
+    "type": "bool",
+    "default": true,
+    "hint": "只收具体的菜名/饮品/零食，泛称（饭、菜、夜宵）不收；已经有的跳过。"
+  },
+  "auto_add_daily": {
+    "description": "每天最多自动补几条",
+    "type": "int",
+    "default": 10,
+    "slider": {"min": 0, "max": 30, "step": 1}
+  },
+  "auto_add_review": {
+    "description": "抽出来先放待审区，人工点头才进食物池",
+    "type": "bool",
+    "default": true,
+    "hint": "开着更稳：模型偶尔会把「红烧做法」抠成菜名，先看一眼再收。命令「待审」能看，「过审 名字」收下。"
+  },
+  "auto_notify": {
+    "description": "记下食物就发消息说一声",
+    "type": "bool",
+    "default": false,
+    "hint": "关着就完全不出声，只在面板「待审」里堆着。打开后不管进待审还是直进池子，都会回一句。"
+  },
+  "pending_notify": {
+    "description": "过审收下之后，另发一条消息提醒",
+    "type": "bool",
+    "default": false,
+    "hint": "你在面板上点了「收下」，她会给 target_umo 那个会话发一句「收下了：…」。"
+  },
+  "auto_add_speak": {
+    "description": "补完吭一声",
+    "type": "bool",
+    "default": false,
+    "hint": "关着就是悄悄记，不插话。"
+  },
+  "salary_enabled": {
+    "description": "工资卡（接排班工坊）",
+    "type": "bool",
+    "default": false,
+    "hint": "打开后只读排班工坊的库，按打卡把当天工钱折进钱包。不写它的任何表。"
+  },
+  "salary_settle_time": {
+    "description": "每天几点结当天的工钱",
+    "type": "string",
+    "default": "18:40",
+    "hint": "HH:MM。结过就不再结。"
+  },
+  "salary_rate": {
+    "description": "折算系数",
+    "type": "float",
+    "default": 1.0,
+    "slider": {"min": 0, "max": 3, "step": 0.1},
+    "hint": "1 = 工钱全额进钱包；0.5 = 只进一半。"
+  },
+  "salary_worker": {
+    "description": "她在排班工坊里的员工档案 key",
+    "type": "string",
+    "default": "feiyu_kitchen:self"
+  },
+  "salary_db": {
+    "description": "排班工坊的库路径",
+    "type": "string",
+    "default": "",
+    "hint": "留空 = 自动找 data/plugin_data/astrbot_plugin_shift_board/shift_board.db。"
+  },
+  "eat_bubble_enabled": {
+    "description": "吃上了去群里冒个泡",
+    "type": "bool",
+    "default": true,
+    "hint": "三餐、加餐、自己买、被你投喂的时候，她可能去群里说一句「有点馋了，先吃点XX」。只发群，不发私聊。"
+  },
+  "eat_bubble_groups": {
+    "description": "冒泡发到哪些群",
+    "type": "string",
+    "default": "",
+    "hint": "群号或完整 umo，逗号分隔。留空 = 最近说过话的那个群。"
+  },
+  "eat_bubble_probability": {
+    "description": "真冒泡的概率",
+    "type": "float",
+    "default": 0.8,
+    "slider": {"min": 0, "max": 1, "step": 0.05}
+  },
+  "eat_bubble_gap_min": {
+    "description": "两次冒泡至少隔几分钟",
+    "type": "int",
+    "default": 30,
+    "slider": {"min": 0, "max": 240, "step": 5},
+    "hint": "防刷屏。"
+  }
+}

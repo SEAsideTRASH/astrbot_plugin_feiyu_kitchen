@@ -94,8 +94,11 @@ DEFAULT_SETTINGS = {
     "ctx_cooldown_min": 20,
     "ctx_speak": False,
     # ---- 跟记忆库那边的日程表打通（写一条 schedule_fragment） ----
-    "companion_schedule": False,
+    # 默认开着：装了记忆库就联动，没装就只记插件自己那本 memory.json。
+    "companion_schedule": True,
     "companion_schedule_crave": True,  # 嘴馋要不要也写进日程
+    # ---- 记忆 / 日程到底记在哪儿 ----
+    "memory_backend": "auto",  # auto（有 companion 就联动）/ companion / builtin
     # ---- 打工挣钱（她自己的钱包，跟群友签到那套无关） ----
     "economy_enabled": False,  # 默认关：吃不起就不吃，打开才玩
     "wallet_start": 2000,  # 第一次打开时给的零花
@@ -279,6 +282,7 @@ class KitchenStore:
             "ctx_speak": ("ctx_speak", bool),
             "companion_schedule": ("companion_schedule", bool),
             "companion_schedule_crave": ("companion_schedule_crave", bool),
+            "memory_backend": ("memory_backend", str),
             "economy_enabled": ("economy_enabled", bool),
             "wallet_start": ("wallet_start", int),
             "job_daily_max": ("job_daily_max", int),
@@ -1234,6 +1238,10 @@ class KitchenStore:
                         s["auto_add_speak"] = bool(value)
                 elif key in ("summary_time", "target_umo", "forage_time", "crave_groups", "crave_quiet", "job_time", "eat_bubble_groups"):
                     s[key] = str(value).strip()
+                elif key == "memory_backend":
+                    want = str(value).strip().lower()
+                    if want in ("auto", "companion", "builtin"):
+                        s["memory_backend"] = want
                 elif key == "crave_scope":
                     scope = str(value).strip()
                     if scope in ("private", "group", "both"):

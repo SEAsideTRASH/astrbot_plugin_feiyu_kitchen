@@ -81,6 +81,7 @@ class KitchenPageApi:
             ("/settle", self.api_settle, ["POST"], "把今天的工钱结进钱包"),
             ("/seed", self.api_seed, ["POST"], "给她在排班工坊建员工档案"),
             ("/summary", self.api_summary, ["POST"], "生成并归档今日汇总"),
+            ("/memory", self.api_memory, ["POST"], "记忆与日程：状态 / 迁移 / 清空"),
             ("/settings", self.api_settings, ["POST"], "保存设置"),
         ]
         for prefix in PAGE_API_PREFIXES:
@@ -105,7 +106,27 @@ class KitchenPageApi:
             snap["salary"] = self.store.salary_snapshot()
         except Exception:
             snap["salary"] = {}
+        try:
+            snap["memory"] = self.plugin.memory.stats()
+        except Exception:
+            snap["memory"] = {}
         return _ok(snap)
+
+    async def api_memory(self):
+        body = await self._body()
+        act = str(body.get("action") or "status").strip()
+        hub = self.plugin.memory
+        if act == "migrate":
+            r = await hub.migrate_to_companion()
+            if not r.get("ok"):
+                return _err(str(r.get("reason") or "迁不过去"), 409)
+            return _ok(self._snap(None, migrated=r))
+        if act == "clear":
+            n = hub.clear_builtin(str(body.get("what") or "all"))
+            return _ok(self._snap(None, cleared=n))
+        if act == "export":
+            return _ok(self._snap(None, dump=hub.export()))
+        return _ok(self._snap(None, memory=hub.stats()))
 
     async def api_food(self):
         body = await self._body()

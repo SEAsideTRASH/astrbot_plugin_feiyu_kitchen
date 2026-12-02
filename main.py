@@ -25,6 +25,7 @@ import astrbot.api.message_components as Comp
 
 from . import cardsync
 from .forage import Forager
+from .memory import MemoryHub
 from .page_api import KitchenPageApi
 from .store import CATEGORIES, MEAL_LABELS, TAG_PRESETS, KitchenStore
 from .work import describe as describe_job
@@ -165,6 +166,7 @@ HELP_TEXT = """🍚 肥鱼饭桌
 买 白灼虾 —— 用挣来的钱买一份吃
 投喂 白灼虾 / 投喂 200 —— 你请的，不花她自己的钱
 工资卡 / 结工资 —— 看排班工坊记的工时，把工钱结进钱包
+记忆状态 / 迁移日程 / 记忆后端 builtin —— 日程和记忆记在哪儿、要不要搬去记忆库
 记吃了 一碗泡面 / 今天吃了
 面板：「肥鱼饭桌」插件页"""
 
@@ -173,14 +175,17 @@ HELP_TEXT = """🍚 肥鱼饭桌
     PLUGIN_NAME,
     "宁",
     "肥鱼饭桌：食物池、三餐加餐、主动嘴馋、口味本、打工钱包、工资卡、投喂、心愿单、旅行、下厨、忌口、今日汇总、群里冒泡",
-    "v0.10.1",
+    "v0.11.0",
 )
 class FeiyuKitchen(Star):
     def __init__(self, context: Context, config: AstrBotConfig):
         super().__init__(context)
         self.config = config
         data_dir = StarTools.get_data_dir("astrbot_plugin_feiyu_kitchen")
+        self.data_dir = data_dir
+        self._plugin_name = PLUGIN_NAME
         self.store = KitchenStore(data_dir, config)
+        self.memory = MemoryHub(self)
         self.forager = Forager(self)
         self._ticker: asyncio.Task | None = None
         self._fired: list[str] = []
@@ -195,12 +200,33 @@ class FeiyuKitchen(Star):
         self._api = KitchenPageApi(self)
 
     async def initialize(self):
+        self._migrate_settings()
         try:
             self._api.register()
         except Exception:
             logger.exception("[肥鱼饭桌] 面板接口注册失败，聊天命令仍可用")
         self._ticker = asyncio.create_task(self._tick_loop())
         logger.info("[肥鱼饭桌] 已摆好桌子")
+
+    def _migrate_settings(self):
+        """老版本的 companion_schedule 默认关；新版本默认开（装了记忆库就联动）。
+
+        只在「还没有 memory_backend 这个键」的老数据上跑一次，跑完就不会再动。
+        """
+        s = self.store.data.get("settings") or {}
+        if "memory_backend" in s:
+            return
+        patch: dict = {"memory_backend": "auto"}
+        if s.get("companion_schedule") is False:
+            patch["companion_schedule"] = True
+        try:
+            self.store.patch_settings(patch)
+            logger.info(
+                "[肥鱼饭桌] 记忆设置迁移完成：后端 auto，递给记忆库=%s",
+                patch.get("companion_schedule", s.get("companion_schedule")),
+            )
+        except Exception:
+            logger.exception("[肥鱼饭桌] 记忆设置迁移没成，用默认值继续")
 
     async def terminate(self):
         if self._ticker and not self._ticker.done():
@@ -549,52 +575,28 @@ class FeiyuKitchen(Star):
         await self._sync_companion(f"突然很想吃{food.get('name')}", crave=True)
         return {"ok": True, "name": food.get("name"), "text": text, "sent": sent}
 
-    # ---------------- 把饭点写进记忆库的日程表 ----------------
+    # ---------------- 把饭点写进记忆 / 日程 ----------------
     def _companion_bridge(self):
         """拿记忆库那边的 bridge。只用来写一条日程片段，别的什么都不碰。"""
-        mod = sys.modules.get("astrbot_plugin_memory_companion.main")
-        if mod is None:
-            # AstrBot 有时会用别的模块名加载插件，先在已加载的里面找一个带 get_active_bridge 的
-            for name, cand in list(sys.modules.items()):
-                if "astrbot_plugin_memory_companion" in name and hasattr(
-                    cand, "get_active_bridge"
-                ):
-                    mod = cand
-                    break
-        if mod is None:
-            try:
-                mod = importlib.import_module("astrbot_plugin_memory_companion.main")
-            except Exception:
-                return None
-        getter = getattr(mod, "get_active_bridge", None)
-        if getter is None:
-            return None
-        try:
-            return getter()
-        except Exception:
-            return None
+        return self.memory.companion_bridge()
 
     async def _sync_companion(self, content: str, *, crave: bool = False) -> bool:
-        """把一条「日程片段」递给记忆库。开关关着、那边不在，就安静地跳过。"""
+        """记一条日程。
+
+        不管记忆库在不在，内置的那本底账都会记；记忆库联动了就同时递一份过去。
+        返回：有没有真的写进记忆库。
+        """
         s = self.store.data.get("settings") or {}
-        if not s.get("companion_schedule"):
+        text = str(content or "").strip()[:200]
+        if not text:
             return False
         if crave and not s.get("companion_schedule_crave", True):
+            await self.memory.remember_or_schedule(text, crave=True, link=False)
             return False
-        bridge = self._companion_bridge()
-        if bridge is None:
-            logger.debug("[肥鱼饭桌] 记忆库没开桥，日程这条跳过")
+        if not s.get("companion_schedule", True):
+            await self.memory.remember_or_schedule(text, crave=crave, link=False)
             return False
-        try:
-            await bridge.record_schedule_fragment(
-                content=str(content or "").strip()[:200],
-                source_plugin=PLUGIN_NAME,
-                session_id="feiyu_kitchen",
-            )
-            return True
-        except Exception:
-            logger.debug("[肥鱼饭桌] 日程片段写不进去", exc_info=True)
-            return False
+        return await self.memory.remember_or_schedule(text, crave=crave)
 
     # ---------------- 聊着聊着突然想吃 ----------------
     async def _history_lines(self, umo: str, limit: int = 10) -> list[str]:
@@ -625,23 +627,29 @@ class FeiyuKitchen(Star):
         return out[-limit:]
 
     async def _companion_memories(self, limit: int = 6) -> list[str]:
-        """memory_companion 在场的话，借它记着的几件事给「突然想吃」添点人味。"""
-        try:
-            md = self.context.get_registered_star("astrbot_plugin_memory_companion")
-            inst = getattr(md, "star_cls", None) if md else None
-            store = getattr(getattr(inst, "service", None), "store", None)
-            if store is None:
-                return []
-            rows = await store.recent_memories(limit=limit, include_pending=False)
-        except Exception:
-            logger.debug("[肥鱼饭桌] memory_companion 没接上，跳过", exc_info=True)
-            return []
-        out = []
-        for r in rows or []:
-            content = str(getattr(r, "content", "") or "").strip()
-            if content:
-                out.append(content[:90])
-        return out
+        """「她记得的几件事」。
+
+        联动着就借记忆库的；没联动的就翻自己的 memory.json。
+        """
+        if self.memory.is_linked():
+            try:
+                md = self.context.get_registered_star("astrbot_plugin_memory_companion")
+                inst = getattr(md, "star_cls", None) if md else None
+                store = getattr(getattr(inst, "service", None), "store", None)
+                if store is not None:
+                    rows = await store.recent_memories(
+                        limit=limit, include_pending=False
+                    )
+                    out = []
+                    for r in rows or []:
+                        content = str(getattr(r, "content", "") or "").strip()
+                        if content:
+                            out.append(content[:90])
+                    if out:
+                        return out
+            except Exception:
+                logger.debug("[肥鱼饭桌] memory_companion 没接上，用自己记的", exc_info=True)
+        return self.memory.recent_memories(limit)
 
     async def _memory_block(self, umo: str, limit: int = 10) -> str:
         """把「记忆库 + 会话上下文 + 口味本 + 食物池」拼成一段，喂给要蒸馏的生成任务。
@@ -1385,6 +1393,54 @@ class FeiyuKitchen(Star):
         else:
             lines.append("📝 最近吃过：（还没记）")
         yield event.plain_result("\n".join(lines))
+
+    # ---------------- 记忆 / 日程后端 ----------------
+    @filter.command("记忆状态", alias={"记忆后端在哪"})
+    async def cmd_memory_status(self, event: AstrMessageEvent):
+        st = self.memory.stats()
+        name = (
+            "记忆库（memory_companion）"
+            if st["backend"] == "companion"
+            else "自己这儿的 memory.json"
+        )
+        lines = [
+            "📒 记忆与日程",
+            f"记在：{name}",
+            f"设置：{st['setting']}",
+            f"记忆库：{'装着' if st['companion_loaded'] else '没装'}"
+            f"（桥{'开着' if st['companion_bridge'] else '没开'}）",
+            f"日程 {st['schedule']} 条（今天 {st['today']} 条），记忆 {st['memories']} 条",
+        ]
+        if st["unmigrated"]:
+            lines.append(f"还没迁给记忆库的：{st['unmigrated']} 条（说「迁移日程」能送过去）")
+        yield event.plain_result("\n".join(lines))
+
+    @filter.command("迁移日程", alias={"把日程送过去"})
+    async def cmd_migrate(self, event: AstrMessageEvent):
+        r = await self.memory.migrate_to_companion()
+        if not r.get("ok"):
+            yield event.plain_result(f"迁不过去：{r.get('reason')}")
+            return
+        tail = f"，{r['failed']} 条没成" if r.get("failed") else ""
+        yield event.plain_result(f"递过去 {r['done']} 条{tail}。本地的还留着，没删。")
+
+    @filter.command("记忆后端")
+    async def cmd_memory_backend(self, event: AstrMessageEvent):
+        raw = str(getattr(event, "message_str", "") or "").strip()
+        if raw.startswith("记忆后端"):
+            raw = raw[len("记忆后端"):].strip()
+        want = raw.lower()
+        if want not in ("auto", "companion", "builtin"):
+            st = self.memory.stats()
+            yield event.plain_result(
+                f"现在是 {st['setting']}（实际用 {st['backend']}）。\n"
+                "改的话：记忆后端 auto / companion / builtin"
+            )
+            return
+        new = self.store.patch_settings({"memory_backend": want})
+        yield event.plain_result(
+            f"改成 {new['memory_backend']} 了，现在实际用 {self.memory.backend()}。"
+        )
 
     @filter.command("吃过记", alias={"这道好吃"})
     async def cmd_taste_note(self, event: AstrMessageEvent):

@@ -131,11 +131,17 @@
     "default": false,
     "hint": "关着就只安静记进心愿单，不吭声。"
   },
+  "memory_backend": {
+    "description": "记忆与日程记在哪儿",
+    "type": "string",
+    "default": "auto",
+    "hint": "auto = 有 MemoryCompanion 就联动、没有就用插件自己的 memory.json；companion = 强制用记忆库；builtin = 只用本地的。"
+  },
   "companion_schedule": {
-    "description": "把饭桌日程递给记忆库",
+    "description": "允许把饭桌日程递给记忆库",
     "type": "bool",
-    "default": false,
-    "hint": "打开后，三餐、加餐、嘴馋、睡前汇总会各写一条 schedule_fragment 进 MemoryCompanion 的日程。只写日程片段，不碰它的主记忆。"
+    "default": true,
+    "hint": "默认开。开着且装了 MemoryCompanion 就联动写 schedule_fragment；没装就只记本地 memory.json，功能一样。只写日程片段，不碰它的主记忆。"
   },
   "companion_schedule_crave": {
     "description": "嘴馋和加餐也写进日程",

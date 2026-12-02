@@ -249,6 +249,14 @@
     }).join("") + "</select>";
   }
 
+  function memLabel(m) {
+    m = m || {};
+    if (!m.backend) return "还没读到";
+    var where = m.backend === "companion" ? "记忆库" : "本地 memory.json";
+    var extra = m.companion_loaded ? "（记忆库装着" + (m.companion_bridge ? "、桥开着" : "、桥没开") + "）" : "（没装记忆库）";
+    return where + " · 日程 " + (m.schedule || 0) + " 条，记忆 " + (m.memories || 0) + " 条" + extra;
+  }
+
   function toast(msg, bad, ms) {
     var el = document.getElementById("toast");
     el.textContent = msg;
@@ -757,10 +765,28 @@
         "</div>" +
         '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
       "</div>" +
-      '<div class="panel"><h2>记进记忆库的日程表</h2>' +
-        '<div class="hint">记忆库那边（MemoryCompanion）有一张「她自己的一天」的日程。打开这个，饭点、加餐、嘴馋、睡前汇总会各递一条过去——<b>只写日程片段，不碰它的主记忆</b>。那边没开桥或者没装，这里安静跳过，不影响吃饭。</div>' +
-        '<label class="sw" style="margin-top:10px"><input type="checkbox" data-set="companion_schedule" ' + (s.companion_schedule ? "checked" : "") + "> 把饭桌的日程递给记忆库</label>" +
-        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="companion_schedule_crave" ' + (s.companion_schedule_crave ? "checked" : "") + "> 嘴馋和加餐也一起记（关掉只记三餐和汇总）</label>" +
+      '<div class="panel"><h2>记忆与日程</h2>' +
+        '<div class="hint">饭桌会记两样东西：<b>日程</b>（几点吃了什么、馋了什么、挣了多少）和<b>记忆</b>（要能想起来的那些）。<br>' +
+        '装着 MemoryCompanion 的时候默认走它的桥——<b>只写日程片段，一条都不碰它的主记忆</b>；没装就自己记在 <code>memory.json</code> 里，功能照旧。<br>' +
+        '哪天想搬家：点「迁过去」，本地这本不会删，只多一个「已迁」的标记。</div>' +
+        '<div class="row" style="margin-top:10px;gap:8px;align-items:center">' +
+          '<span class="muted">现在：</span><b id="memState">' + esc(memLabel(S.memory)) + '</b>' +
+        '</div>' +
+        '<div class="row" style="margin-top:10px;gap:8px">' +
+          '<label>后端</label><select data-set="memory_backend">' +
+            ["auto", "companion", "builtin"].map(function (v) {
+              var t = { auto: "自动（有记忆库就联动）", companion: "强制用记忆库", builtin: "只用本地的" }[v];
+              return '<option value="' + v + '"' + (s.memory_backend === v ? " selected" : "") + ">" + t + "</option>";
+            }).join("") +
+          "</select>" +
+        "</div>" +
+        '<label class="sw" style="margin-top:10px"><input type="checkbox" data-set="companion_schedule" ' + (s.companion_schedule ? "checked" : "") + "> 允许把日程递给记忆库（关掉就只记本地）</label>" +
+        '<label class="sw" style="margin-top:8px"><input type="checkbox" data-set="companion_schedule_crave" ' + (s.companion_schedule_crave ? "checked" : "") + "> 嘴馋和加餐也一起递（关掉只递三餐和汇总）</label>" +
+        '<div class="row" style="margin-top:14px;gap:8px">' +
+          '<button class="btn" data-act="mem-migrate">迁过去</button>' +
+          '<button class="btn" data-act="mem-refresh">刷新状态</button>' +
+          '<button class="btn danger" data-act="mem-clear">清空本地</button>' +
+        "</div>" +
         '<div class="row end" style="margin-top:14px"><button class="btn primary" data-act="save-settings">保存</button></div>' +
       "</div>" +
       '<div class="panel"><h2>打工与钱包</h2>' +
@@ -1109,6 +1135,39 @@
         toast("💰 塞了 " + fv + " 块，现在身上 " + (fmr.money || 0) + " 块");
         return;
       }
+      if (act === "mem-refresh") {
+        var mr0 = await call("memory", { action: "status" });
+        S.memory = mr0.memory || {};
+        render();
+        toast(memLabel(S.memory));
+        return;
+      }
+      if (act === "mem-migrate") {
+        el.disabled = true;
+        toast("📒 把本地日程一条条递给记忆库……", false, 40000);
+        try {
+          var mg = await call("memory", { action: "migrate" });
+          applySnap(mg); render();
+          toast("递过去 " + ((mg.migrated || {}).done || 0) + " 条，本地还留着");
+        } catch (err) {
+          toast("迁不过去：" + err.message, true);
+        } finally {
+          el.disabled = false;
+        }
+        return;
+      }
+      if (act === "mem-clear") {
+        // 不用 confirm()：面板在 iframe 里，浏览器默认不放行，会静默返回 false
+        el.disabled = true;
+        try {
+          var mc = await call("memory", { action: "clear" });
+          applySnap(mc); render();
+          toast("清掉了 " + ((mc.cleared || 0)) + " 条本地记录（记忆库那份没动）");
+        } finally {
+          el.disabled = false;
+        }
+        return;
+      }
       if (act === "money") {
         var mr = await call("money", { delta: +el.dataset.v || 0 });
         applySnap(mr); render();
@@ -1276,6 +1335,7 @@
           ctx_cooldown_min: Number(document.querySelector('[data-set="ctx_cooldown_min"]').value),
           companion_schedule: document.querySelector('[data-set="companion_schedule"]').checked,
           companion_schedule_crave: document.querySelector('[data-set="companion_schedule_crave"]').checked,
+          memory_backend: (document.querySelector('[data-set="memory_backend"]') || {}).value || "auto",
           economy_enabled: document.querySelector('[data-set="economy_enabled"]').checked,
           meal_cost: document.querySelector('[data-set="meal_cost"]').checked,
           feed_enabled: document.querySelector('[data-set="feed_enabled"]').checked,
